@@ -14,6 +14,12 @@ sealed interface AuthRoute : NavKey {
 @Serializable
 data object ForgotPasswordRoute : NavKey
 
+@Serializable
+data class OtpVerificationRoute(val contact: String) : NavKey
+
+@Serializable
+data class ResetPasswordRoute(val contact: String) : NavKey
+
 sealed interface HomeRoute : NavKey {
     @Serializable data class Root(val initialTab: String = "HOME") : HomeRoute
     @Serializable data class LessonDetail(val lessonId: String) : HomeRoute

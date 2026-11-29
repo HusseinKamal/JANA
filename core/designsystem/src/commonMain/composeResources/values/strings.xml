@@ -451,4 +451,28 @@
     <string name="profile_logout">Log out</string>
     <string name="profile_logout_title">Log out?</string>
     <string name="profile_logout_message">You will need to sign in again to reach your courses.</string>
+
+    <!-- Live Recording & History -->
+    <string name="live_watch_recording">Watch Recording</string>
+    <string name="live_recording_available">Recording Available</string>
+    <string name="live_give_feedback">Give Feedback</string>
+
+    <!-- Forgot Password & OTP -->
+    <string name="forgot_password_title">Forgot Password</string>
+    <string name="forgot_password_subtitle">Enter your email or phone number to receive a 4-digit verification code.</string>
+    <string name="forgot_password_send_code">Send Verification Code</string>
+    <string name="forgot_password_contact_hint">Email or Phone Number</string>
+    <string name="otp_title">OTP Verification</string>
+    <string name="otp_subtitle">Enter the 4-digit verification code sent to %1$s</string>
+    <string name="otp_resend">Resend Code</string>
+    <string name="otp_resend_in">Resend code in %1$ds</string>
+    <string name="otp_verify">Verify Code</string>
+    <string name="otp_error_invalid">Invalid verification code. Please try 1234.</string>
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_subtitle">Create a new secure password for your account.</string>
+    <string name="reset_password_new">New Password</string>
+    <string name="reset_password_confirm">Confirm New Password</string>
+    <string name="reset_password_submit">Reset Password</string>
+    <string name="reset_password_mismatch">Passwords do not match</string>
+    <string name="reset_password_success">Password reset successfully!</string>
 </resources>

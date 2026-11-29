@@ -31,7 +31,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AuthFlow(
     onNavigateToHome: () -> Unit,
     onNavigateToRegister: () -> Unit,
-    onNavigateBack: () -> Unit,   // kept for navigation compatibility
+    onNavigateToForgotPassword: () -> Unit = {},
+    onNavigateBack: () -> Unit = {},   // kept for navigation compatibility
 ) {
     val viewModel: AuthViewModel = koinViewModel()
 
@@ -57,7 +58,7 @@ fun AuthFlow(
             when (effect) {
                 LoginEffect.NavigateToHome           -> onNavigateToHome()
                 LoginEffect.NavigateToRegister       -> onNavigateToRegister()
-                LoginEffect.NavigateToForgotPassword -> { /* TODO: wire ForgotPasswordRoute */ }
+                LoginEffect.NavigateToForgotPassword -> onNavigateToForgotPassword()
                 is LoginEffect.ShowSnackbar          ->
                     viewModel.onIntent(LoginIntent.ShowInfoMessage(effect.message))
             }

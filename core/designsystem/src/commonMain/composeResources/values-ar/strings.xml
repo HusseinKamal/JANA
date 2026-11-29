@@ -451,4 +451,28 @@
     <string name="profile_logout">تسجيل الخروج</string>
     <string name="profile_logout_title">تسجيل الخروج؟</string>
     <string name="profile_logout_message">ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى دوراتك.</string>
+
+    <!-- Live Recording & History -->
+    <string name="live_watch_recording">مشاهدة التسجيل</string>
+    <string name="live_recording_available">التسجيل متاح</string>
+    <string name="live_give_feedback">تقديم ملاحظات</string>
+
+    <!-- Forgot Password & OTP -->
+    <string name="forgot_password_title">نسيت كلمة السر</string>
+    <string name="forgot_password_subtitle">أدخل البريد الإلكتروني أو رقم الهاتف لتلقي رمز التحقق المكون من 4 أرقام.</string>
+    <string name="forgot_password_send_code">إرسال رمز التحقق</string>
+    <string name="forgot_password_contact_hint">البريد الإلكتروني أو رقم الهاتف</string>
+    <string name="otp_title">التحقق من رمز OTP</string>
+    <string name="otp_subtitle">أدخل رمز التحقق المكون من 4 أرقام المرسل إلى %1$s</string>
+    <string name="otp_resend">إعادة إرسال الرمز</string>
+    <string name="otp_resend_in">إعادة إرسال الرمز خلال %1$d ثانية</string>
+    <string name="otp_verify">إلتحقق من الرمز</string>
+    <string name="otp_error_invalid">رمز التحقق غير صحيح. يرجى استخدام 1234.</string>
+    <string name="reset_password_title">إعادة تعيين كلمة السر</string>
+    <string name="reset_password_subtitle">أنشئ كلمة سر جديدة وآمنة لحسابك.</string>
+    <string name="reset_password_new">كلمة السر الجديدة</string>
+    <string name="reset_password_confirm">تأكيد كلمة السر الجديدة</string>
+    <string name="reset_password_submit">إعادة تعيين كلمة السر</string>
+    <string name="reset_password_mismatch">كلمتا السر غير متطابقتين</string>
+    <string name="reset_password_success">تمت إعادة تعيين كلمة السر بنجاح!</string>
 </resources>
