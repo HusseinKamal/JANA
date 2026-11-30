@@ -39,4 +39,12 @@ sealed interface HomeRoute : NavKey {
     @Serializable data class LessonPlayer(val lessonId: String, val courseId: String = "") : HomeRoute
     /** In-app document viewer for PDF, Word, and PowerPoint files. */
     @Serializable data class FilePreview(val title: String, val url: String, val fileType: String = "PDF") : HomeRoute
+    /** Exam instructions overview screen before starting the test. */
+    @Serializable data class ExamInstructions(val examId: String) : HomeRoute
+    /** Active exam questions screen with countdown timer. */
+    @Serializable data class ExamQuestions(val examId: String) : HomeRoute
+    /** Exam results summary screen with score breakdown. */
+    @Serializable data class ExamResults(val attemptId: String) : HomeRoute
+    /** List of past exam attempts for a lesson or course. */
+    @Serializable data class ExamAttemptHistory(val examId: String) : HomeRoute
 }

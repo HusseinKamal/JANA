@@ -28,7 +28,7 @@ class LessonDetailViewModel(
         is LessonDetailIntent.PreviewFileClicked -> handlePreviewFile(intent.file)
         is LessonDetailIntent.DownloadFileClicked -> sendEffect(LessonDetailEffect.DownloadFile(intent.file.downloadUrl))
         is LessonDetailIntent.StartExamClicked -> sendEffect(
-            LessonDetailEffect.ShowExamSnackbar(intent.exam.id)
+            LessonDetailEffect.NavigateToExam(intent.exam.id)
         )
     }
 

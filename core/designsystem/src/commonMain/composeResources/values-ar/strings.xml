@@ -509,4 +509,31 @@
     <string name="file_preview_share">مشاركة</string>
     <string name="file_preview_next_page">الصفحة التالية</string>
     <string name="file_preview_prev_page">الصفحة السابقة</string>
+
+    <!-- Exams & Assessments -->
+    <string name="exam_instructions_title">تعليمات الاختبار</string>
+    <string name="exam_start_button">بدء الاختبار</string>
+    <string name="exam_duration_mins">%1$d دقيقة</string>
+    <string name="exam_total_questions">%1$d أسئلة</string>
+    <string name="exam_passing_score">درجة النجاح: %1$d%%</string>
+    <string name="exam_rules_header">قواعد وتعليمات الاختبار</string>
+    <string name="exam_time_remaining">الوقت المتبقي: %1$02d:%2$02d</string>
+    <string name="exam_question_counter">السؤال %1$d من %2$d</string>
+    <string name="exam_flag_question">تعليم للمراجعة</string>
+    <string name="exam_flagged">معلم</string>
+    <string name="exam_prev_question">السابق</string>
+    <string name="exam_next_question">التالي</string>
+    <string name="exam_submit_button">تسليم الاختبار</string>
+    <string name="exam_submit_confirm_title">تسليم الاختبار؟</string>
+    <string name="exam_submit_confirm_msg">لقد أجبت على %1$d من أصل %2$d سؤالاً. هل أنت تأكد من التسليم؟</string>
+    <string name="exam_confirm_submit">تأكيد التسليم</string>
+    <string name="exam_results_title">نتيجة الاختبار</string>
+    <string name="exam_passed">ناجح</string>
+    <string name="exam_failed">راسب</string>
+    <string name="exam_score_label">درجتك: %1$d%%</string>
+    <string name="exam_correct_count">%1$d إجابات صحيحة</string>
+    <string name="exam_incorrect_count">%1$d إجابات خاطئة</string>
+    <string name="exam_history_title">سجل المحاولات</string>
+    <string name="exam_retake_button">إعادة الاختبار</string>
+    <string name="exam_review_button">مراجعة الإجابات</string>
 </resources>

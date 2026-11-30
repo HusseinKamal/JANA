@@ -415,12 +415,17 @@ private fun ZoomSessionInfoContent(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Primary),
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Icon(imageVector = Icons.Default.OpenInNew, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(Res.string.lesson_player_join_zoom))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(Res.string.lesson_player_join_zoom),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 if (state.isCompleted) {

@@ -6,6 +6,7 @@ import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.FeatureEntryProvider
 import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CourseDetailScreen
+import com.hussein.jana.feature.home.tabs.courses.presentation.exams.ExamScreen
 import com.hussein.jana.feature.home.tabs.courses.presentation.player.LessonPlayerScreen
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.LessonDetailScreen
 import com.hussein.jana.feature.home.tabs.live.presentation.preview.FilePreviewScreen
@@ -67,6 +68,23 @@ class HomeEntryProvider : FeatureEntryProvider {
                 title = key.title,
                 url = key.url,
                 fileType = key.fileType,
+                onBack = { navigator.back() },
+            )
+        }
+        is HomeRoute.ExamInstructions,
+        is HomeRoute.ExamQuestions,
+        is HomeRoute.ExamResults,
+        is HomeRoute.ExamAttemptHistory -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            val examId = when (key) {
+                is HomeRoute.ExamInstructions -> key.examId
+                is HomeRoute.ExamQuestions -> key.examId
+                is HomeRoute.ExamResults -> key.attemptId
+                is HomeRoute.ExamAttemptHistory -> key.examId
+                else -> ""
+            }
+            ExamScreen(
+                examId = examId,
                 onBack = { navigator.back() },
             )
         }

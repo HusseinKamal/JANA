@@ -509,4 +509,31 @@
     <string name="file_preview_share">Share</string>
     <string name="file_preview_next_page">Next Page</string>
     <string name="file_preview_prev_page">Previous Page</string>
+
+    <!-- Exams & Assessments -->
+    <string name="exam_instructions_title">Exam Instructions</string>
+    <string name="exam_start_button">Start Exam</string>
+    <string name="exam_duration_mins">%1$d Minutes</string>
+    <string name="exam_total_questions">%1$d Questions</string>
+    <string name="exam_passing_score">Passing Score: %1$d%%</string>
+    <string name="exam_rules_header">Exam Rules &amp; Guidelines</string>
+    <string name="exam_time_remaining">Time Remaining: %1$02d:%2$02d</string>
+    <string name="exam_question_counter">Question %1$d of %2$d</string>
+    <string name="exam_flag_question">Flag for review</string>
+    <string name="exam_flagged">Flagged</string>
+    <string name="exam_prev_question">Previous</string>
+    <string name="exam_next_question">Next</string>
+    <string name="exam_submit_button">Submit Exam</string>
+    <string name="exam_submit_confirm_title">Submit Exam?</string>
+    <string name="exam_submit_confirm_msg">You have answered %1$d of %2$d questions. Are you sure you want to submit?</string>
+    <string name="exam_confirm_submit">Confirm Submit</string>
+    <string name="exam_results_title">Exam Results</string>
+    <string name="exam_passed">PASSED</string>
+    <string name="exam_failed">FAILED</string>
+    <string name="exam_score_label">Your Score: %1$d%%</string>
+    <string name="exam_correct_count">%1$d Correct</string>
+    <string name="exam_incorrect_count">%1$d Incorrect</string>
+    <string name="exam_history_title">Attempt History</string>
+    <string name="exam_retake_button">Retake Exam</string>
+    <string name="exam_review_button">Review Answers</string>
 </resources>

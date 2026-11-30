@@ -2,6 +2,7 @@ package com.hussein.jana.feature.home.tabs.live.presentation.list.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,8 @@ import com.hussein.jana.core.designsystem.live_status_upcoming
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import org.jetbrains.compose.resources.stringResource
+
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun UpcomingLessonCard(
@@ -112,6 +115,7 @@ fun UpcomingLessonCard(
             Button(
                 onClick = onJoinZoomClick,
                 modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ScholarlyTeal),
                 shape = RoundedCornerShape(12.dp),
             ) {
@@ -123,6 +127,8 @@ fun UpcomingLessonCard(
                 Text(
                     text = stringResource(Res.string.live_join_zoom),
                     style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

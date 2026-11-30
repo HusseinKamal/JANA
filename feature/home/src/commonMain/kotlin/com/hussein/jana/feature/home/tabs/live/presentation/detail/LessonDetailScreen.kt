@@ -59,7 +59,6 @@ fun LessonDetailScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val examComingSoon = stringResource(Res.string.lesson_exam_coming_soon)
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collect { effect ->
@@ -70,8 +69,8 @@ fun LessonDetailScreen(
                 is LessonDetailEffect.DownloadFile -> {
                     openUrl(effect.url)
                 }
-                is LessonDetailEffect.ShowExamSnackbar -> {
-                    snackbarHostState.showSnackbar(examComingSoon)
+                is LessonDetailEffect.NavigateToExam -> {
+                    navigator.navigate(HomeRoute.ExamInstructions(effect.examId))
                 }
                 is LessonDetailEffect.ShowError -> {
                     snackbarHostState.showSnackbar(effect.message)
