@@ -61,12 +61,6 @@ class LessonDetailViewModel(
     }
 
     private fun handlePreviewFile(file: LessonFile) {
-        val mimeType = when (file.fileType) {
-            LessonFileType.PDF -> "application/pdf"
-            LessonFileType.DOCX -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            LessonFileType.PPTX -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-            LessonFileType.OTHER -> "application/octet-stream"
-        }
-        sendEffect(LessonDetailEffect.OpenFilePreview(file.downloadUrl, mimeType))
+        sendEffect(LessonDetailEffect.NavigateToFilePreview(file.title, file.downloadUrl, file.fileType.name))
     }
 }

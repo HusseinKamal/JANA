@@ -15,6 +15,7 @@ import com.hussein.jana.feature.home.tabs.profile.domain.usecase.SetAppLanguageU
 import com.hussein.jana.feature.home.tabs.profile.domain.usecase.UpdateNotificationPreferencesUseCase
 import com.hussein.jana.feature.home.tabs.profile.domain.usecase.UpdateStudentProfileUseCase
 import com.hussein.jana.feature.home.tabs.profile.presentation.edit.EditProfileViewModel
+import com.hussein.jana.feature.home.tabs.profile.presentation.platforms.SavedPlatformsViewModel
 import com.hussein.jana.feature.home.tabs.profile.presentation.profile.ProfileViewModel
 import com.hussein.jana.feature.home.tabs.profile.presentation.progress.ProgressViewModel
 import com.hussein.jana.feature.home.tabs.profile.presentation.syllabus.SyllabusViewModel
@@ -44,6 +45,7 @@ val profileModule = module {
         ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { EditProfileViewModel(get(), get()) }
+    viewModel { SavedPlatformsViewModel() }
     viewModel { SyllabusViewModel(get()) }
     viewModel { ProgressViewModel(get()) }
 }

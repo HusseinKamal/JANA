@@ -13,6 +13,7 @@ import com.hussein.jana.feature.home.tabs.courses.domain.usecase.ObserveCoursesU
 import com.hussein.jana.feature.home.tabs.courses.domain.usecase.VerifyCoursePaymentUseCase
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CourseDetailViewModel
 import com.hussein.jana.feature.home.tabs.courses.presentation.list.CoursesViewModel
+import com.hussein.jana.feature.home.tabs.courses.presentation.player.LessonPlayerViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -36,4 +37,5 @@ val coursesModule = module {
     viewModel { (courseId: String, openCheckout: Boolean) ->
         CourseDetailViewModel(courseId, openCheckout, get(), get(), get(), get())
     }
+    viewModel { (lessonId: String) -> LessonPlayerViewModel(lessonId = lessonId) }
 }

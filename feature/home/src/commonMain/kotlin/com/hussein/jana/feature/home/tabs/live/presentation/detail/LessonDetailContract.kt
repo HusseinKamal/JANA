@@ -23,7 +23,7 @@ sealed interface LessonDetailIntent : MviIntent {
 }
 
 sealed interface LessonDetailEffect : MviEffect {
-    data class OpenFilePreview(val url: String, val mimeType: String) : LessonDetailEffect
+    data class NavigateToFilePreview(val title: String, val url: String, val fileType: String) : LessonDetailEffect
     data class DownloadFile(val url: String) : LessonDetailEffect
     data class ShowExamSnackbar(val message: String) : LessonDetailEffect
     data class ShowError(val message: String) : LessonDetailEffect

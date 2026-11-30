@@ -72,8 +72,9 @@ class CourseDetailViewModelTest {
         advanceUntilIdle()
 
         assertFalse(vm.state.value.isLocked)
-        vm.onIntent(CourseDetailIntent.OpenLesson(fakeUnits.first().lessons.first()))
-        assertEquals(CourseDetailEffect.ShowLessonComingSoon, vm.effect.first())
+        val lesson = fakeUnits.first().lessons.first()
+        vm.onIntent(CourseDetailIntent.OpenLesson(lesson))
+        assertEquals(CourseDetailEffect.NavigateToLessonPlayer(lesson.id, subscribedCourse.id), vm.effect.first())
     }
 
     @Test

@@ -40,10 +40,13 @@ import com.hussein.jana.core.designsystem.lesson_no_exams
 import com.hussein.jana.core.designsystem.lesson_no_files
 import com.hussein.jana.core.designsystem.openUrl
 import com.hussein.jana.core.designsystem.previewFile
+import com.hussein.jana.core.navigation.AppNavigator
+import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonExamCard
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonFileItem
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonInfoHeader
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -52,6 +55,7 @@ fun LessonDetailScreen(
     lessonId: String,
     onBack: () -> Unit,
     viewModel: LessonDetailViewModel = koinViewModel { parametersOf(lessonId) },
+    navigator: AppNavigator = koinInject(),
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -60,8 +64,8 @@ fun LessonDetailScreen(
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is LessonDetailEffect.OpenFilePreview -> {
-                    previewFile(effect.url, effect.mimeType)
+                is LessonDetailEffect.NavigateToFilePreview -> {
+                    navigator.navigate(HomeRoute.FilePreview(effect.title, effect.url, effect.fileType))
                 }
                 is LessonDetailEffect.DownloadFile -> {
                     openUrl(effect.url)

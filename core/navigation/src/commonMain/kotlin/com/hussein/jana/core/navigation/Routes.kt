@@ -33,4 +33,10 @@ sealed interface HomeRoute : NavKey {
     @Serializable data object Syllabus : HomeRoute
     /** Detailed learning progress of the student. */
     @Serializable data object Progress : HomeRoute
+    /** Saved teacher platforms and platform code switching. */
+    @Serializable data object SavedPlatforms : HomeRoute
+    /** Zoom meeting lesson player with progress tracking. */
+    @Serializable data class LessonPlayer(val lessonId: String, val courseId: String = "") : HomeRoute
+    /** In-app document viewer for PDF, Word, and PowerPoint files. */
+    @Serializable data class FilePreview(val title: String, val url: String, val fileType: String = "PDF") : HomeRoute
 }

@@ -51,11 +51,14 @@ import com.hussein.jana.core.designsystem.course_progress_label
 import com.hussein.jana.core.designsystem.course_subscribe_to_unlock
 import com.hussein.jana.core.designsystem.error_generic
 import com.hussein.jana.core.designsystem.payment_subscription_activated
+import com.hussein.jana.core.navigation.AppNavigator
+import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.courses.presentation.common.formatted
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.components.CourseCheckoutSheetContent
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.components.CourseSubscribeBar
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.components.CourseUnitSection
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -65,6 +68,7 @@ fun CourseDetailScreen(
     onBack: () -> Unit,
     openCheckout: Boolean = false,
     viewModel: CourseDetailViewModel = koinViewModel { parametersOf(courseId, openCheckout) },
+    navigator: AppNavigator = koinInject(),
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -75,8 +79,8 @@ fun CourseDetailScreen(
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                CourseDetailEffect.ShowLessonComingSoon ->
-                    snackbarHostState.showSnackbar(lessonComingSoon)
+                is CourseDetailEffect.NavigateToLessonPlayer ->
+                    navigator.navigate(HomeRoute.LessonPlayer(effect.lessonId, effect.courseId))
                 CourseDetailEffect.ShowLessonLocked ->
                     snackbarHostState.showSnackbar(subscribeToUnlock)
                 CourseDetailEffect.SubscriptionActivated ->

@@ -94,7 +94,7 @@ class ProfileViewModel(
         ProfileIntent.DismissLanguageSheet -> setState { copy(isLanguageSheetVisible = false) }
         // TODO: multi-account switching between saved teacher platforms. Today the student
         //  sees only the current teacher, and this opens that teacher's tab.
-        ProfileIntent.TeacherPlatformClicked -> sendEffect(ProfileEffect.OpenTeacherTab)
+        ProfileIntent.TeacherPlatformClicked -> sendEffect(ProfileEffect.NavigateToSavedPlatforms)
         ProfileIntent.SubscriptionsClicked -> sendEffect(ProfileEffect.OpenTeacherTab)
         ProfileIntent.LogoutClicked -> setState { copy(isLogoutDialogVisible = true) }
         ProfileIntent.ConfirmLogout -> confirmLogout()

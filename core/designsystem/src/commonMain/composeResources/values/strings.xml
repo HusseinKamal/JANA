@@ -475,4 +475,38 @@
     <string name="reset_password_submit">Reset Password</string>
     <string name="reset_password_mismatch">Passwords do not match</string>
     <string name="reset_password_success">Password reset successfully!</string>
+
+    <!-- Teacher Platforms -->
+    <string name="saved_platforms_title">Saved Teacher Platforms</string>
+    <string name="saved_platforms_subtitle">Switch between your teachers or add a new teacher platform code.</string>
+    <string name="saved_platforms_add">Add Platform Code</string>
+    <string name="saved_platforms_code_hint">Teacher Code (e.g. MATH101)</string>
+    <string name="saved_platforms_active">Active Platform</string>
+    <string name="saved_platforms_switch">Switch</string>
+    <string name="saved_platforms_remove">Remove</string>
+    <string name="saved_platforms_code_error">Please enter a valid platform code</string>
+    <string name="saved_platforms_added_success">Teacher platform added successfully!</string>
+    <string name="saved_platforms_switched_success">Switched active teacher platform!</string>
+
+    <!-- Lesson Player (Zoom Meeting) -->
+    <string name="lesson_player_title">Lesson Player</string>
+    <string name="lesson_player_zoom_badge">ZOOM MEETING SESSION</string>
+    <string name="lesson_player_meeting_id">Meeting ID: %1$s</string>
+    <string name="lesson_player_passcode">Passcode: %1$s</string>
+    <string name="lesson_player_join_zoom">Open in Zoom App</string>
+    <string name="lesson_player_mark_completed">Mark as Completed</string>
+    <string name="lesson_player_completed">Completed</string>
+    <string name="lesson_player_tab_session">Zoom Session</string>
+    <string name="lesson_player_tab_notes">Lesson Notes</string>
+    <string name="lesson_player_tab_exam">Lesson Exam</string>
+    <string name="lesson_player_notes_hint">Type your personal study notes for this lesson here...</string>
+    <string name="lesson_player_progress_text">Progress: %1$d%% completed</string>
+
+    <!-- File Preview / Document Viewer -->
+    <string name="file_preview_title">Document Viewer</string>
+    <string name="file_preview_page_counter">Page %1$d of %2$d</string>
+    <string name="file_preview_download">Download</string>
+    <string name="file_preview_share">Share</string>
+    <string name="file_preview_next_page">Next Page</string>
+    <string name="file_preview_prev_page">Previous Page</string>
 </resources>

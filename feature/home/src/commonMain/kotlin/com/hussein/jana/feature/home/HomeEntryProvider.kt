@@ -6,8 +6,11 @@ import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.FeatureEntryProvider
 import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CourseDetailScreen
+import com.hussein.jana.feature.home.tabs.courses.presentation.player.LessonPlayerScreen
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.LessonDetailScreen
+import com.hussein.jana.feature.home.tabs.live.presentation.preview.FilePreviewScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.edit.EditProfileScreen
+import com.hussein.jana.feature.home.tabs.profile.presentation.platforms.SavedPlatformsScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.progress.ProgressScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.syllabus.SyllabusScreen
 import com.hussein.jana.feature.home.tabs.teacher.presentation.chat.TeacherChatScreen
@@ -46,6 +49,26 @@ class HomeEntryProvider : FeatureEntryProvider {
         is HomeRoute.Progress -> NavEntry(key) {
             val navigator: AppNavigator = koinInject()
             ProgressScreen(onBack = { navigator.back() })
+        }
+        is HomeRoute.SavedPlatforms -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            SavedPlatformsScreen(onNavigateBack = { navigator.back() })
+        }
+        is HomeRoute.LessonPlayer -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            LessonPlayerScreen(
+                lessonId = key.lessonId,
+                onBack = { navigator.back() },
+            )
+        }
+        is HomeRoute.FilePreview -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            FilePreviewScreen(
+                title = key.title,
+                url = key.url,
+                fileType = key.fileType,
+                onBack = { navigator.back() },
+            )
         }
         else -> null
     }

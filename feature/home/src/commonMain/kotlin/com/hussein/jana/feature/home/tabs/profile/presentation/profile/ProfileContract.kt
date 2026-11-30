@@ -59,6 +59,7 @@ sealed interface ProfileEffect : MviEffect {
     data object NavigateToEditProfile : ProfileEffect
     data object NavigateToSyllabus : ProfileEffect
     data object NavigateToProgress : ProfileEffect
+    data object NavigateToSavedPlatforms : ProfileEffect
     data object OpenTeacherTab : ProfileEffect
     data object NavigateToLogin : ProfileEffect
     data object ShowError : ProfileEffect

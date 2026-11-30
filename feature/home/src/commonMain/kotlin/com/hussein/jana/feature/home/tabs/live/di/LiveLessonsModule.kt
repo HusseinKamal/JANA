@@ -12,6 +12,7 @@ import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLes
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.SyncCalendarUseCase
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.LessonDetailViewModel
 import com.hussein.jana.feature.home.tabs.live.presentation.list.LiveLessonsViewModel
+import com.hussein.jana.feature.home.tabs.live.presentation.preview.FilePreviewViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -32,4 +33,7 @@ val liveLessonsModule = module {
 
     viewModel { LiveLessonsViewModel(get(), get(), get(), get()) }
     viewModel { (lessonId: String) -> LessonDetailViewModel(lessonId, get(), get(), get()) }
+    viewModel { (title: String, url: String, fileType: String) ->
+        FilePreviewViewModel(initialTitle = title, initialUrl = url, initialFileType = fileType)
+    }
 }

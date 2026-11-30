@@ -48,7 +48,7 @@ class CourseDetailViewModel(
             if (currentState().isLocked) {
                 CourseDetailEffect.ShowLessonLocked
             } else {
-                CourseDetailEffect.ShowLessonComingSoon
+                CourseDetailEffect.NavigateToLessonPlayer(intent.lesson.id, courseId)
             },
         )
         CourseDetailIntent.Back -> sendEffect(CourseDetailEffect.NavigateBack)

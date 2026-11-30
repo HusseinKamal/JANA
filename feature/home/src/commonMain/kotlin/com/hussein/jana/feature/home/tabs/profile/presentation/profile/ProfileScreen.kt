@@ -92,6 +92,7 @@ fun ProfileScreen(
                 ProfileEffect.NavigateToEditProfile -> navigator.navigate(HomeRoute.EditProfile)
                 ProfileEffect.NavigateToSyllabus -> navigator.navigate(HomeRoute.Syllabus)
                 ProfileEffect.NavigateToProgress -> navigator.navigate(HomeRoute.Progress)
+                ProfileEffect.NavigateToSavedPlatforms -> navigator.navigate(HomeRoute.SavedPlatforms)
                 ProfileEffect.OpenTeacherTab -> onOpenTeacherTab()
                 ProfileEffect.NavigateToLogin -> navigator.replaceAll(AuthRoute.Login())
                 ProfileEffect.ShowError -> snackbarHostState.showSnackbar(errorText)

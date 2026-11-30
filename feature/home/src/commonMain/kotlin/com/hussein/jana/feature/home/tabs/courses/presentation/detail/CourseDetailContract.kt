@@ -51,7 +51,7 @@ sealed interface CourseDetailIntent : MviIntent {
 }
 
 sealed interface CourseDetailEffect : MviEffect {
-    data object ShowLessonComingSoon : CourseDetailEffect
+    data class NavigateToLessonPlayer(val lessonId: String, val courseId: String) : CourseDetailEffect
     data object ShowLessonLocked : CourseDetailEffect
     data object SubscriptionActivated : CourseDetailEffect
     data object NavigateBack : CourseDetailEffect

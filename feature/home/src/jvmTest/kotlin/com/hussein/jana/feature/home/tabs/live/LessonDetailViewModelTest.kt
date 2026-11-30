@@ -98,13 +98,14 @@ class LessonDetailViewModelTest {
     }
 
     @Test
-    fun `PreviewFileClicked intent maps PDF to application-pdf mimeType`() = runTest(testDispatcher) {
+    fun `PreviewFileClicked intent emits NavigateToFilePreview effect`() = runTest(testDispatcher) {
         val vm = buildViewModel()
         vm.onIntent(LessonDetailIntent.PreviewFileClicked(fakeFile))
 
         val effect = vm.effect.first()
-        assertTrue(effect is LessonDetailEffect.OpenFilePreview)
-        assertEquals("application/pdf", (effect as LessonDetailEffect.OpenFilePreview).mimeType)
+        assertTrue(effect is LessonDetailEffect.NavigateToFilePreview)
+        assertEquals("Notes", (effect as LessonDetailEffect.NavigateToFilePreview).title)
+        assertEquals("PDF", effect.fileType)
     }
 
     @Test
