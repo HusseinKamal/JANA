@@ -91,6 +91,7 @@ class ProfileViewModel(
             saveNotifications(currentState().notifications.with(intent.type, intent.enabled))
         ProfileIntent.NotificationsClicked -> sendEffect(ProfileEffect.NavigateToNotifications)
         ProfileIntent.LanguageRowClicked -> setState { copy(isLanguageSheetVisible = true) }
+        ProfileIntent.SettingsClicked -> sendEffect(ProfileEffect.NavigateToSettings)
         is ProfileIntent.LanguageSelected -> selectLanguage(intent.language)
         ProfileIntent.DismissLanguageSheet -> setState { copy(isLanguageSheetVisible = false) }
         // TODO: multi-account switching between saved teacher platforms. Today the student

@@ -11,6 +11,8 @@ import com.hussein.jana.feature.home.tabs.profile.domain.model.StudentProfile
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.SubscriptionStatus
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.TeacherProfile
 
+import com.hussein.jana.core.designsystem.loadSavedDarkMode
+
 /**
  * Each section loads independently, so one failing section does not blank the whole tab.
  * Errors are flags only; the screen picks the localized text.
@@ -28,6 +30,7 @@ data class ProfileUiState(
     val liveSubscriptionStatus: SubscriptionStatus? = null,
     val notifications: NotificationPreferences = NotificationPreferences(),
     val language: AppLanguage = AppLanguage.ENGLISH,
+    val isDarkMode: Boolean = loadSavedDarkMode(),
     val isLanguageSheetVisible: Boolean = false,
     val isLogoutDialogVisible: Boolean = false,
     val isLoggingOut: Boolean = false,
@@ -47,6 +50,7 @@ sealed interface ProfileIntent : MviIntent {
     data class NotificationTypeToggled(val type: NotificationType, val enabled: Boolean) : ProfileIntent
     data object NotificationsClicked : ProfileIntent
     data object LanguageRowClicked : ProfileIntent
+    data object SettingsClicked : ProfileIntent
     data class LanguageSelected(val language: AppLanguage) : ProfileIntent
     data object DismissLanguageSheet : ProfileIntent
     data object TeacherPlatformClicked : ProfileIntent

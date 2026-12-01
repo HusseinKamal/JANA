@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -56,6 +57,7 @@ import com.hussein.jana.core.designsystem.profile_subscriptions_subtitle
 import com.hussein.jana.core.designsystem.profile_syllabus
 import com.hussein.jana.core.designsystem.profile_syllabus_subtitle
 import com.hussein.jana.core.designsystem.settings_language
+import com.hussein.jana.core.designsystem.settings_title
 import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.AuthRoute
 import com.hussein.jana.core.navigation.HomeRoute
@@ -241,6 +243,12 @@ private fun LazyListScope.preferencesSection(
 ) {
     item(key = "preferences") {
         JanaSettingsSection(title = stringResource(Res.string.profile_section_preferences)) {
+            JanaSettingsRow(
+                title = stringResource(Res.string.settings_title),
+                icon = Icons.Rounded.Settings,
+                onClick = { onIntent(ProfileIntent.SettingsClicked) },
+                showDivider = true,
+            )
             JanaSettingsRow(
                 title = stringResource(Res.string.settings_language),
                 icon = Icons.Rounded.Language,
