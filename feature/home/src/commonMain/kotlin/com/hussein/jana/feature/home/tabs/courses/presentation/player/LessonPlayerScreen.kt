@@ -1,6 +1,7 @@
 package com.hussein.jana.feature.home.tabs.courses.presentation.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,7 @@ import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.ScholarlyTeal
 import com.hussein.jana.core.designsystem.SuccessGreen
 import com.hussein.jana.core.designsystem.VellumCanvas
+import com.hussein.jana.core.designsystem.lesson_exam_start
 import com.hussein.jana.core.designsystem.lesson_player_completed
 import com.hussein.jana.core.designsystem.lesson_player_join_zoom
 import com.hussein.jana.core.designsystem.lesson_player_mark_completed
@@ -78,8 +80,11 @@ import com.hussein.jana.core.designsystem.lesson_player_tab_session
 import com.hussein.jana.core.designsystem.lesson_player_title
 import com.hussein.jana.core.designsystem.lesson_player_zoom_badge
 import com.hussein.jana.core.designsystem.openZoomUrl
+import com.hussein.jana.core.navigation.AppNavigator
+import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.courses.domain.model.CourseLesson
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -88,6 +93,7 @@ fun LessonPlayerScreen(
     lessonId: String,
     onBack: () -> Unit,
     viewModel: LessonPlayerViewModel = koinViewModel { parametersOf(lessonId) },
+    navigator: AppNavigator = koinInject(),
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -96,6 +102,7 @@ fun LessonPlayerScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is LessonPlayerEffect.OpenZoomUrl -> openZoomUrl(effect.url)
+                is LessonPlayerEffect.NavigateToExam -> navigator.navigate(HomeRoute.ExamInstructions(effect.examId))
                 LessonPlayerEffect.NavigateBack -> onBack()
                 is LessonPlayerEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
             }
@@ -205,6 +212,7 @@ fun LessonPlayerContent(
                     )
                     PlayerTab.EXAM -> LessonExamTabContent(
                         lesson = lesson,
+                        onIntent = onIntent,
                     )
                 }
             }
@@ -477,6 +485,7 @@ private fun LessonNotesContent(
 @Composable
 private fun LessonExamTabContent(
     lesson: CourseLesson,
+    onIntent: (LessonPlayerIntent) -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -485,32 +494,54 @@ private fun LessonExamTabContent(
         contentAlignment = Alignment.TopCenter,
     ) {
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { onIntent(LessonPlayerIntent.StartExamClicked) },
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Assignment,
-                    contentDescription = null,
-                    tint = ScholarlyTeal,
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Lesson Assessment Quiz",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Assignment,
+                        contentDescription = null,
+                        tint = ScholarlyTeal,
                     )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Lesson Assessment Quiz",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "5 Questions • 15 Minutes",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = { onIntent(LessonPlayerIntent.StartExamClicked) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = ScholarlyTeal),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
                     Text(
-                        text = "10 Questions • 15 Minutes",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(Res.string.lesson_exam_start),
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }

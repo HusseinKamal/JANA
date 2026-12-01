@@ -25,6 +25,9 @@ class LessonPlayerViewModel(
         LessonPlayerIntent.ToggleCompletion -> handleToggleCompletion()
         is LessonPlayerIntent.TabSelected -> setState { copy(selectedTab = intent.tab) }
         is LessonPlayerIntent.NotesChanged -> setState { copy(notesText = intent.value) }
+        LessonPlayerIntent.StartExamClicked -> sendEffect(
+            LessonPlayerEffect.NavigateToExam("exam_${currentState().lesson?.id ?: "1"}")
+        )
         LessonPlayerIntent.BackClicked -> sendEffect(LessonPlayerEffect.NavigateBack)
     }
 

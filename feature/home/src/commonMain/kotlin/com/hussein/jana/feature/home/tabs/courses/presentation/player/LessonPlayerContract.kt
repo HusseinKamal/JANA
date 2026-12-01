@@ -29,11 +29,13 @@ sealed interface LessonPlayerIntent : MviIntent {
     data object ToggleCompletion : LessonPlayerIntent
     data class TabSelected(val tab: PlayerTab) : LessonPlayerIntent
     data class NotesChanged(val value: String) : LessonPlayerIntent
+    data object StartExamClicked : LessonPlayerIntent
     data object BackClicked : LessonPlayerIntent
 }
 
 sealed interface LessonPlayerEffect : MviEffect {
     data class OpenZoomUrl(val url: String) : LessonPlayerEffect
+    data class NavigateToExam(val examId: String) : LessonPlayerEffect
     data object NavigateBack : LessonPlayerEffect
     data class ShowSnackbar(val message: String) : LessonPlayerEffect
 }
