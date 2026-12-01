@@ -45,6 +45,7 @@ sealed interface ProfileIntent : MviIntent {
     data object ProgressClicked : ProfileIntent
     data class NotificationsToggled(val enabled: Boolean) : ProfileIntent
     data class NotificationTypeToggled(val type: NotificationType, val enabled: Boolean) : ProfileIntent
+    data object NotificationsClicked : ProfileIntent
     data object LanguageRowClicked : ProfileIntent
     data class LanguageSelected(val language: AppLanguage) : ProfileIntent
     data object DismissLanguageSheet : ProfileIntent
@@ -60,6 +61,9 @@ sealed interface ProfileEffect : MviEffect {
     data object NavigateToSyllabus : ProfileEffect
     data object NavigateToProgress : ProfileEffect
     data object NavigateToSavedPlatforms : ProfileEffect
+    data object NavigateToNotifications : ProfileEffect
+    data object NavigateToSubscriptions : ProfileEffect
+    data object NavigateToSettings : ProfileEffect
     data object OpenTeacherTab : ProfileEffect
     data object NavigateToLogin : ProfileEffect
     data object ShowError : ProfileEffect

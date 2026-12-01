@@ -89,13 +89,14 @@ class ProfileViewModel(
             saveNotifications(currentState().notifications.copy(enabled = intent.enabled))
         is ProfileIntent.NotificationTypeToggled ->
             saveNotifications(currentState().notifications.with(intent.type, intent.enabled))
+        ProfileIntent.NotificationsClicked -> sendEffect(ProfileEffect.NavigateToNotifications)
         ProfileIntent.LanguageRowClicked -> setState { copy(isLanguageSheetVisible = true) }
         is ProfileIntent.LanguageSelected -> selectLanguage(intent.language)
         ProfileIntent.DismissLanguageSheet -> setState { copy(isLanguageSheetVisible = false) }
         // TODO: multi-account switching between saved teacher platforms. Today the student
         //  sees only the current teacher, and this opens that teacher's tab.
         ProfileIntent.TeacherPlatformClicked -> sendEffect(ProfileEffect.NavigateToSavedPlatforms)
-        ProfileIntent.SubscriptionsClicked -> sendEffect(ProfileEffect.OpenTeacherTab)
+        ProfileIntent.SubscriptionsClicked -> sendEffect(ProfileEffect.NavigateToSubscriptions)
         ProfileIntent.LogoutClicked -> setState { copy(isLogoutDialogVisible = true) }
         ProfileIntent.ConfirmLogout -> confirmLogout()
         ProfileIntent.DismissLogoutDialog -> dismissLogoutDialog()

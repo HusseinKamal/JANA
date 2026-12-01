@@ -536,4 +536,29 @@
     <string name="exam_history_title">سجل المحاولات</string>
     <string name="exam_retake_button">إعادة الاختبار</string>
     <string name="exam_review_button">مراجعة الإجابات</string>
+
+    <!-- Lesson Feedback -->
+    <string name="feedback_title">ملاحظات الدرس</string>
+    <string name="feedback_rating_label">قيّم تجربتك في الحصة:</string>
+    <string name="feedback_comment_hint">اكتب ملاحظاتك أو اقتراحاتك لمعلمك هنا...</string>
+    <string name="feedback_submit">إرسال الملاحظات</string>
+    <string name="feedback_history_title">سجل الملاحظات</string>
+    <string name="feedback_success">شكراً لك على تقييمك وملاحظاتك!</string>
+
+    <!-- Notifications List -->
+    <string name="notifications_title">الإشعارات</string>
+    <string name="notifications_subtitle">عرض التنبيهات والتذكيرات والتحديثات الأخيرة</string>
+    <string name="notifications_mark_all_read">تحديد الكل كمقروء</string>
+    <string name="notifications_empty">لا توجد إشعارات حالياً</string>
+
+    <!-- Subscriptions & Payments -->
+    <string name="subscriptions_title">الاشتراكات والخطط</string>
+    <string name="subscriptions_active_plans">الاشتراكات النشطة</string>
+    <string name="subscriptions_renewal_date">يتجدد في %1$s</string>
+    <string name="payments_history_title">سجل المدفوعات</string>
+    <string name="payments_empty">لا توجد معاملات مالية حتى الآن</string>
+
+    <!-- App Settings -->
+    <string name="settings_title">إعدادات التطبيق</string>
+    <string name="settings_notifications">إشعارات التطبيق</string>
 </resources>

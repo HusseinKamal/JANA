@@ -47,4 +47,16 @@ sealed interface HomeRoute : NavKey {
     @Serializable data class ExamResults(val attemptId: String) : HomeRoute
     /** List of past exam attempts for a lesson or course. */
     @Serializable data class ExamAttemptHistory(val examId: String) : HomeRoute
+    /** Submit feedback for a lesson/teacher. */
+    @Serializable data class LessonFeedback(val lessonId: String, val lessonTitle: String = "") : HomeRoute
+    /** History of submitted lesson feedback. */
+    @Serializable data object FeedbackHistory : HomeRoute
+    /** Notifications list screen. */
+    @Serializable data object NotificationsList : HomeRoute
+    /** Active/past subscriptions and subscription plans. */
+    @Serializable data object SubscriptionsAndPayments : HomeRoute
+    /** Detailed transaction payment history. */
+    @Serializable data object PaymentHistory : HomeRoute
+    /** Dedicated app settings screen. */
+    @Serializable data object Settings : HomeRoute
 }

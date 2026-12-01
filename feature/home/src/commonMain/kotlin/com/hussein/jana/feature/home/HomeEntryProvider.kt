@@ -11,8 +11,12 @@ import com.hussein.jana.feature.home.tabs.courses.presentation.player.LessonPlay
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.LessonDetailScreen
 import com.hussein.jana.feature.home.tabs.live.presentation.preview.FilePreviewScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.edit.EditProfileScreen
+import com.hussein.jana.feature.home.tabs.profile.presentation.feedback.LessonFeedbackScreen
+import com.hussein.jana.feature.home.tabs.profile.presentation.notifications.NotificationsScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.platforms.SavedPlatformsScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.progress.ProgressScreen
+import com.hussein.jana.feature.home.tabs.profile.presentation.settings.SettingsScreen
+import com.hussein.jana.feature.home.tabs.profile.presentation.subscriptions.SubscriptionsScreen
 import com.hussein.jana.feature.home.tabs.profile.presentation.syllabus.SyllabusScreen
 import com.hussein.jana.feature.home.tabs.teacher.presentation.chat.TeacherChatScreen
 import org.koin.compose.koinInject
@@ -87,6 +91,35 @@ class HomeEntryProvider : FeatureEntryProvider {
                 examId = examId,
                 onBack = { navigator.back() },
             )
+        }
+        is HomeRoute.LessonFeedback -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            LessonFeedbackScreen(
+                lessonId = key.lessonId,
+                lessonTitle = key.lessonTitle,
+                onBack = { navigator.back() },
+            )
+        }
+        is HomeRoute.FeedbackHistory -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            LessonFeedbackScreen(
+                lessonId = "",
+                lessonTitle = "",
+                onBack = { navigator.back() },
+            )
+        }
+        is HomeRoute.NotificationsList -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            NotificationsScreen(onBack = { navigator.back() })
+        }
+        is HomeRoute.SubscriptionsAndPayments,
+        is HomeRoute.PaymentHistory -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            SubscriptionsScreen(onBack = { navigator.back() })
+        }
+        is HomeRoute.Settings -> NavEntry(key) {
+            val navigator: AppNavigator = koinInject()
+            SettingsScreen(onBack = { navigator.back() })
         }
         else -> null
     }

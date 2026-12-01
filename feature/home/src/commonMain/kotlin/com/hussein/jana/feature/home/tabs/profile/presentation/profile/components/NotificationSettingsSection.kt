@@ -10,9 +10,12 @@ import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.hussein.jana.core.designsystem.JanaSettingsRow
 import com.hussein.jana.core.designsystem.JanaSettingsSection
 import com.hussein.jana.core.designsystem.JanaSwitchRow
 import com.hussein.jana.core.designsystem.Res
+import com.hussein.jana.core.designsystem.notifications_subtitle
+import com.hussein.jana.core.designsystem.notifications_title
 import com.hussein.jana.core.designsystem.profile_notif_exam_reminders
 import com.hussein.jana.core.designsystem.profile_notif_feedback
 import com.hussein.jana.core.designsystem.profile_notif_live_reminders
@@ -35,6 +38,7 @@ fun NotificationSettingsSection(
     preferences: NotificationPreferences,
     onEnabledChange: (Boolean) -> Unit,
     onTypeChange: (NotificationType, Boolean) -> Unit,
+    onViewNotificationsClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val types = NotificationType.entries
@@ -42,6 +46,15 @@ fun NotificationSettingsSection(
         title = stringResource(Res.string.profile_section_notifications),
         modifier = modifier,
     ) {
+        if (onViewNotificationsClick != null) {
+            JanaSettingsRow(
+                title = stringResource(Res.string.notifications_title),
+                subtitle = stringResource(Res.string.notifications_subtitle),
+                icon = Icons.Rounded.Notifications,
+                onClick = onViewNotificationsClick,
+                showDivider = true,
+            )
+        }
         JanaSwitchRow(
             title = stringResource(Res.string.profile_notifications_allow),
             subtitle = stringResource(Res.string.profile_notifications_allow_subtitle),

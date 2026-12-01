@@ -93,6 +93,9 @@ fun ProfileScreen(
                 ProfileEffect.NavigateToSyllabus -> navigator.navigate(HomeRoute.Syllabus)
                 ProfileEffect.NavigateToProgress -> navigator.navigate(HomeRoute.Progress)
                 ProfileEffect.NavigateToSavedPlatforms -> navigator.navigate(HomeRoute.SavedPlatforms)
+                ProfileEffect.NavigateToNotifications -> navigator.navigate(HomeRoute.NotificationsList)
+                ProfileEffect.NavigateToSubscriptions -> navigator.navigate(HomeRoute.SubscriptionsAndPayments)
+                ProfileEffect.NavigateToSettings -> navigator.navigate(HomeRoute.Settings)
                 ProfileEffect.OpenTeacherTab -> onOpenTeacherTab()
                 ProfileEffect.NavigateToLogin -> navigator.replaceAll(AuthRoute.Login())
                 ProfileEffect.ShowError -> snackbarHostState.showSnackbar(errorText)
@@ -227,6 +230,7 @@ private fun LazyListScope.notificationsSection(
             preferences = state.notifications,
             onEnabledChange = { onIntent(ProfileIntent.NotificationsToggled(it)) },
             onTypeChange = { type, enabled -> onIntent(ProfileIntent.NotificationTypeToggled(type, enabled)) },
+            onViewNotificationsClick = { onIntent(ProfileIntent.NotificationsClicked) },
         )
     }
 }

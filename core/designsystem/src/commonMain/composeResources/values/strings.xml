@@ -536,4 +536,29 @@
     <string name="exam_history_title">Attempt History</string>
     <string name="exam_retake_button">Retake Exam</string>
     <string name="exam_review_button">Review Answers</string>
+
+    <!-- Lesson Feedback -->
+    <string name="feedback_title">Lesson Feedback</string>
+    <string name="feedback_rating_label">Rate your session experience:</string>
+    <string name="feedback_comment_hint">Write your feedback or suggestions for your teacher...</string>
+    <string name="feedback_submit">Submit Feedback</string>
+    <string name="feedback_history_title">Feedback History</string>
+    <string name="feedback_success">Thank you for your feedback!</string>
+
+    <!-- Notifications List -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_subtitle">View recent alerts, reminders &amp; updates</string>
+    <string name="notifications_mark_all_read">Mark all as read</string>
+    <string name="notifications_empty">No notifications right now</string>
+
+    <!-- Subscriptions & Payments -->
+    <string name="subscriptions_title">Subscriptions &amp; Plans</string>
+    <string name="subscriptions_active_plans">Active Subscriptions</string>
+    <string name="subscriptions_renewal_date">Renews on %1$s</string>
+    <string name="payments_history_title">Payment History</string>
+    <string name="payments_empty">No payment transactions yet</string>
+
+    <!-- App Settings -->
+    <string name="settings_title">App Settings</string>
+    <string name="settings_notifications">Push Notifications</string>
 </resources>
