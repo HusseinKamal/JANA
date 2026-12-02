@@ -2,14 +2,16 @@ package com.hussein.jana
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.hussein.jana.core.designsystem.app_name
 import com.hussein.jana.di.initKoin
+import org.jetbrains.compose.resources.stringResource
 
 fun main() {
     initKoin()
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "JANA",
+            title = stringResource(com.hussein.jana.core.designsystem.Res.string.app_name),
         ) {
             App()
         }
