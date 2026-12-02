@@ -3,6 +3,7 @@ package com.hussein.jana.feature.home.tabs.profile.presentation.profile
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.appVersion
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
+import com.hussein.jana.core.designsystem.saveDarkMode
 import com.hussein.jana.core.designsystem.AppLanguage
 import com.hussein.jana.feature.home.tabs.courses.domain.usecase.GetCoursesUseCase
 import com.hussein.jana.feature.home.tabs.courses.domain.usecase.ObserveCoursesUseCase
@@ -91,7 +92,10 @@ class ProfileViewModel(
             saveNotifications(currentState().notifications.with(intent.type, intent.enabled))
         ProfileIntent.NotificationsClicked -> sendEffect(ProfileEffect.NavigateToNotifications)
         ProfileIntent.LanguageRowClicked -> setState { copy(isLanguageSheetVisible = true) }
-        ProfileIntent.SettingsClicked -> sendEffect(ProfileEffect.NavigateToSettings)
+        is ProfileIntent.DarkModeToggled -> {
+            saveDarkMode(intent.enabled)
+            setState { copy(isDarkMode = intent.enabled) }
+        }
         is ProfileIntent.LanguageSelected -> selectLanguage(intent.language)
         ProfileIntent.DismissLanguageSheet -> setState { copy(isLanguageSheetVisible = false) }
         // TODO: multi-account switching between saved teacher platforms. Today the student

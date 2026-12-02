@@ -111,11 +111,11 @@ fun FeedbackContent(
                         Icon(imageVector = Icons.Default.History, contentDescription = null)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = VellumCanvas),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = VellumCanvas,
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         if (state.isHistoryMode) {
             LazyColumn(

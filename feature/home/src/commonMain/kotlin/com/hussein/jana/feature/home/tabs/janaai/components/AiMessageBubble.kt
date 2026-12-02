@@ -109,8 +109,8 @@ internal fun AiMessageBubble(
                     onLongClick = { clipboard.setText(AnnotatedString(msg.content)) },
                 ),
             shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-            color = SurfaceContainerLow,
-            border = BorderStroke(1.dp, OutlineVariant),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 // Optional highlight phrase pill
@@ -134,7 +134,7 @@ internal fun AiMessageBubble(
                 Text(
                     text = msg.content,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnBackground,
+                    color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 20.sp,
                 )
 

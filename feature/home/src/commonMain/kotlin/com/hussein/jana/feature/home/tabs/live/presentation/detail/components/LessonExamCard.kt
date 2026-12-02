@@ -60,7 +60,7 @@ fun LessonExamCard(
                 Icon(
                     imageVector = Icons.Default.Assignment,
                     contentDescription = null,
-                    tint = ScholarlyTeal,
+                    tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -90,7 +90,10 @@ fun LessonExamCard(
             Button(
                 onClick = onStartExamClick,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = ScholarlyTeal),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
                 shape = RoundedCornerShape(10.dp),
             ) {
                 Text(

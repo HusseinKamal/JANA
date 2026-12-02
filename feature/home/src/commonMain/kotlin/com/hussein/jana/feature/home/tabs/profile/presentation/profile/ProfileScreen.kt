@@ -11,11 +11,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.CardMembership
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -36,6 +36,8 @@ import com.hussein.jana.core.designsystem.JanaSelectionOption
 import com.hussein.jana.core.designsystem.JanaSelectionSheet
 import com.hussein.jana.core.designsystem.JanaSettingsRow
 import com.hussein.jana.core.designsystem.JanaSettingsSection
+import com.hussein.jana.core.designsystem.JanaSwitchRow
+import com.hussein.jana.core.designsystem.LocalIsDarkMode
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.btn_cancel
 import com.hussein.jana.core.designsystem.btn_retry
@@ -56,6 +58,7 @@ import com.hussein.jana.core.designsystem.profile_subscriptions
 import com.hussein.jana.core.designsystem.profile_subscriptions_subtitle
 import com.hussein.jana.core.designsystem.profile_syllabus
 import com.hussein.jana.core.designsystem.profile_syllabus_subtitle
+import com.hussein.jana.core.designsystem.settings_dark_mode
 import com.hussein.jana.core.designsystem.settings_language
 import com.hussein.jana.core.designsystem.settings_title
 import com.hussein.jana.core.navigation.AppNavigator
@@ -242,18 +245,23 @@ private fun LazyListScope.preferencesSection(
     onIntent: (ProfileIntent) -> Unit,
 ) {
     item(key = "preferences") {
+        val isDarkState = LocalIsDarkMode.current
         JanaSettingsSection(title = stringResource(Res.string.profile_section_preferences)) {
-            JanaSettingsRow(
-                title = stringResource(Res.string.settings_title),
-                icon = Icons.Rounded.Settings,
-                onClick = { onIntent(ProfileIntent.SettingsClicked) },
-                showDivider = true,
-            )
             JanaSettingsRow(
                 title = stringResource(Res.string.settings_language),
                 icon = Icons.Rounded.Language,
                 value = state.language.label(),
                 onClick = { onIntent(ProfileIntent.LanguageRowClicked) },
+                showDivider = true,
+            )
+            JanaSwitchRow(
+                title = stringResource(Res.string.settings_dark_mode),
+                icon = Icons.Rounded.DarkMode,
+                checked = state.isDarkMode,
+                onCheckedChange = { enabled ->
+                    isDarkState.value = enabled
+                    onIntent(ProfileIntent.DarkModeToggled(enabled))
+                },
             )
         }
     }

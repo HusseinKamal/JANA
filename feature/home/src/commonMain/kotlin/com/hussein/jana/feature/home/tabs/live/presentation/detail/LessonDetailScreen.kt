@@ -121,6 +121,7 @@ fun LessonDetailContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         if (state.isLoading) {
             Box(

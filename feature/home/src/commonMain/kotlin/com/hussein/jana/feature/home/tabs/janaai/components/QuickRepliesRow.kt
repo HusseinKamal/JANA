@@ -1,5 +1,6 @@
 package com.hussein.jana.feature.home.tabs.janaai.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -42,13 +43,13 @@ internal fun QuickRepliesRow(
             Surface(
                 shape = CircleShape,
                 color = Color.Transparent,
-                border = androidx.compose.foundation.BorderStroke(1.dp, OutlineVariant),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 onClick = { onReplyClick(reply.id) },
             ) {
                 Text(
                     text = reply.label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = ScholarlyTeal,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )

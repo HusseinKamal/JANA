@@ -83,7 +83,7 @@ fun StudentLoginContent(
         Text(
             text = stringResource(Res.string.auth_welcome_student),
             style = MaterialTheme.typography.headlineMedium,
-            color = ScholarlyTeal,
+            color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
         )
         Spacer(modifier = Modifier.height(8.dp))
@@ -92,7 +92,7 @@ fun StudentLoginContent(
         Text(
             text = stringResource(Res.string.auth_subtitle_student),
             style = MaterialTheme.typography.bodySmall,
-            color = OnSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(20.dp))
 

@@ -21,6 +21,8 @@ import com.hussein.jana.feature.auth.components.StudentLoginContent
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+import androidx.compose.material3.MaterialTheme
+
 /**
  * Stateful entry point for the student login screen.
  * Collects one-shot [LoginEffect]s and delegates navigation to callbacks.
@@ -75,7 +77,7 @@ fun AuthScreen(
     onIntent: (LoginIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(VellumCanvas)) {
+    Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             StudentLoginContent(state = state, onIntent = onIntent)
         }

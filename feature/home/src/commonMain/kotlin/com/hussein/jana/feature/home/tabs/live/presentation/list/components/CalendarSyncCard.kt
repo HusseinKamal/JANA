@@ -52,7 +52,7 @@ fun CalendarSyncCard(
             Icon(
                 imageVector = Icons.Default.CalendarMonth,
                 contentDescription = null,
-                tint = ScholarlyTeal,
+                tint = MaterialTheme.colorScheme.primary,
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -88,7 +88,10 @@ fun CalendarSyncCard(
             } else {
                 Button(
                     onClick = onSyncClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = ScholarlyTeal),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                     shape = RoundedCornerShape(10.dp),
                 ) {
                     Text(text = stringResource(Res.string.live_calendar_sync_btn))

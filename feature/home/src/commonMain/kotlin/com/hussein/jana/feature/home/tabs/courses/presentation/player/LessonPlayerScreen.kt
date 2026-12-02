@@ -155,11 +155,11 @@ fun LessonPlayerContent(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = VellumCanvas),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = VellumCanvas,
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         if (state.isLoading || lesson == null) {
             Box(
@@ -424,7 +424,10 @@ private fun ZoomSessionInfoContent(
                         .weight(1f)
                         .height(48.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Primary),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Icon(imageVector = Icons.Default.OpenInNew, contentDescription = null)
@@ -536,7 +539,10 @@ private fun LessonExamTabContent(
                 Button(
                     onClick = { onIntent(LessonPlayerIntent.StartExamClicked) },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = ScholarlyTeal),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                     shape = RoundedCornerShape(10.dp),
                 ) {
                     Text(

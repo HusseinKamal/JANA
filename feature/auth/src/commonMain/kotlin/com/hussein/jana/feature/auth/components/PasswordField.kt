@@ -56,7 +56,7 @@ fun PasswordField(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 if (trailingLabel != null) {
@@ -64,12 +64,12 @@ fun PasswordField(
                 } else if (protectedBadge) {
                     Surface(
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-                        color = ScholarlyTeal.copy(alpha = 0.1f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                     ) {
                         Text(
                             text = stringResource(Res.string.auth_password_protected),
                             style = MaterialTheme.typography.labelSmall,
-                            color = ScholarlyTeal,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
@@ -80,7 +80,7 @@ fun PasswordField(
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = OnSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
         trailingContent = {
@@ -88,7 +88,7 @@ fun PasswordField(
                 Icon(
                     imageVector = if (isVisible) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                     contentDescription = if (isVisible) "Hide password" else "Show password",
-                    tint = OnSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

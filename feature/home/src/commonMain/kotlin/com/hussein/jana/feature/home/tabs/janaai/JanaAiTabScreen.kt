@@ -117,7 +117,7 @@ internal fun JanaAiTabContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(VellumCanvas),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         // 2. Scrollable message list (now full height — header removed)
         LazyColumn(

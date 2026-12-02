@@ -70,7 +70,7 @@ fun HomeScreen(
                 onTabSelected = { onIntent(HomeIntent.TabSelected(it)) },
             )
         },
-        containerColor = VellumCanvas,
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         Box(
             modifier = Modifier

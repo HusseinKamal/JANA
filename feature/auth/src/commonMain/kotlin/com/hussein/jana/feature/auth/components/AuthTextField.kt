@@ -43,15 +43,16 @@ fun AuthTextField(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(width = 1.dp, color = OutlineVariant, shape = RoundedCornerShape(12.dp)),
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
@@ -78,7 +79,7 @@ fun AuthTextField(
                         Text(
                             text = placeholder,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = OnSurfaceVariant.copy(alpha = 0.6f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         )
                     }
                 }

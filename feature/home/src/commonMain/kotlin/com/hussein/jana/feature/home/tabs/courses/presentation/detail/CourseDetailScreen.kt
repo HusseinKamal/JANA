@@ -143,6 +143,7 @@ fun CourseDetailContent(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         when {
             state.isLoading -> {

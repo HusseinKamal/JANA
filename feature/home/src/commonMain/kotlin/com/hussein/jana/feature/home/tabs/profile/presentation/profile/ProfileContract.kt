@@ -50,7 +50,7 @@ sealed interface ProfileIntent : MviIntent {
     data class NotificationTypeToggled(val type: NotificationType, val enabled: Boolean) : ProfileIntent
     data object NotificationsClicked : ProfileIntent
     data object LanguageRowClicked : ProfileIntent
-    data object SettingsClicked : ProfileIntent
+    data class DarkModeToggled(val enabled: Boolean) : ProfileIntent
     data class LanguageSelected(val language: AppLanguage) : ProfileIntent
     data object DismissLanguageSheet : ProfileIntent
     data object TeacherPlatformClicked : ProfileIntent

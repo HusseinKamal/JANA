@@ -41,8 +41,8 @@ fun JanaChatBubble(
     } else {
         RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
     }
-    val containerColor = if (isOutgoing) ScholarlyTeal else SurfaceContainerLow
-    val textColor = if (isOutgoing) OnPrimary else OnBackground
+    val containerColor = if (isOutgoing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+    val textColor = if (isOutgoing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
 
     Row(
         modifier = modifier

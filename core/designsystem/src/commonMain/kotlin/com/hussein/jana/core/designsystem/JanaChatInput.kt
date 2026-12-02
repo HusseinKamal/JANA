@@ -54,8 +54,8 @@ fun JanaChatInput(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(50),
-        color = SurfaceContainerLow,
-        border = BorderStroke(1.dp, OutlineVariant),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(vertical = 2.dp, horizontal = 2.dp),
@@ -71,7 +71,7 @@ fun JanaChatInput(
                     Icon(
                         imageVector = Icons.Rounded.Mic,
                         contentDescription = stringResource(Res.string.input_mic_cd),
-                        tint = OnSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -86,14 +86,14 @@ fun JanaChatInput(
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 enabled = enabled,
-                textStyle = MaterialTheme.typography.bodySmall.copy(color = OnBackground),
+                textStyle = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurface),
                 decorationBox = { innerTextField ->
                     Box {
                         if (text.isEmpty()) {
                             Text(
                                 text = hint,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceVariant.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             )
                         }
                         innerTextField()
@@ -109,7 +109,7 @@ fun JanaChatInput(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(if (sendActive) ScholarlyTeal else OutlineVariant),
+                    .background(if (sendActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
                 IconButton(
@@ -120,7 +120,7 @@ fun JanaChatInput(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.Send,
                         contentDescription = stringResource(Res.string.input_send_cd),
-                        tint = Color.White,
+                        tint = if (sendActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
                     )
                 }

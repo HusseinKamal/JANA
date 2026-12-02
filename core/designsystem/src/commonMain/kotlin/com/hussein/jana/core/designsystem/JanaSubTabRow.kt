@@ -47,7 +47,7 @@ fun JanaSubTabRow(
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
                         .background(
-                            if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent
+                            if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent
                         )
                         .clickable { onTabSelected(index) }
                         .padding(vertical = 10.dp),

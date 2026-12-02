@@ -55,7 +55,7 @@ fun JanaTopBar(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .background(VellumCanvas),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         Row(
             modifier = Modifier
@@ -82,7 +82,7 @@ fun JanaTopBar(
                 text = screenTitle,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = ScholarlyTeal,
+                color = MaterialTheme.colorScheme.primary,
             )
 
             // Push right-side content to the end
