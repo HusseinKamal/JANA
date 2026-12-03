@@ -189,20 +189,23 @@ fun StudentLoginContent(
                 .fillMaxWidth()
                 .height(56.dp),
             shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(containerColor = ScholarlyTeal),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
             enabled = !state.isLoading,
         ) {
             if (state.isLoading) {
                 Text(
                     text = stringResource(Res.string.loading),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             } else {
                 Text(
                     text = "🎓 ${stringResource(Res.string.auth_btn_student)}",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
         }

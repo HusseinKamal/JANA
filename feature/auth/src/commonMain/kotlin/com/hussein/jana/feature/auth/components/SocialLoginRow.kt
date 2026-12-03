@@ -48,10 +48,10 @@ fun SocialLoginRow(
             onClick = onGoogleClick,
             modifier = Modifier.weight(1f).height(50.dp),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, OutlineVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color.White,
-                contentColor   = SlatePrimary,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor   = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
             Row(
@@ -68,7 +68,7 @@ fun SocialLoginRow(
                 Text(
                     text  = stringResource(Res.string.auth_google),
                     style = MaterialTheme.typography.labelLarge,
-                    color = SlatePrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }

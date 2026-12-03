@@ -74,7 +74,7 @@ fun SplashContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(VellumCanvas)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .navigationBarsPadding(),
@@ -91,13 +91,13 @@ fun SplashContent(
                 imageVector = Icons.Rounded.AutoStories,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = ScholarlyTeal,
+                tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(Res.string.splash_category),
                 style = MaterialTheme.typography.labelMedium,
-                color = ScholarlyTeal,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -203,8 +203,8 @@ fun SplashContent(
                 .height(56.dp),
             shape = RoundedCornerShape(50),
             colors = ButtonDefaults.buttonColors(
-                containerColor = ScholarlyTeal,
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ),
             elevation = ButtonDefaults.buttonElevation(
                 defaultElevation = 0.dp,

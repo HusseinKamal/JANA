@@ -46,7 +46,7 @@ fun RegisterTopBar(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(Res.string.nav_back),
-                tint = OnSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         JanaLogoCard(size = 28.dp)
@@ -54,7 +54,7 @@ fun RegisterTopBar(
         Text(
             text = stringResource(Res.string.app_name),
             style = MaterialTheme.typography.titleMedium,
-            color = ScholarlyTeal,
+            color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
         )
         Spacer(modifier = Modifier.weight(1f))
