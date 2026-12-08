@@ -112,3 +112,11 @@ From FEAT-001/FEAT-002 (last run on commit 03ef45e). No code changed in this ste
 - EN/AR string key parity: 478/478, `Compare-Object` prints nothing
 - iOS: not compiled (Windows host)
 - Desktop app manual run against the backend: skipped; no teacher exists, so login can't succeed.
+
+## Fixer iteration 1
+No review file existed yet, so this pass ran cross-FEAT integration verification on commit cd15d87. No seam defects were found and no code changed.
+- `.\gradlew.bat :core:network:compileKotlinJvm :core:session:compileKotlinJvm :feature:auth:compileKotlinJvm --offline`: pass
+- `.\gradlew.bat :feature:home:jvmTest :feature:auth:jvmTest :feature:splash:jvmTest :core:datastore:jvmTest --offline`: pass
+- `.\gradlew.bat :composeApp:compileKotlinJvm :desktopApp:compileKotlin :androidApp:assembleDebug --offline`: pass
+- EN/AR string key parity: 478/478 keys, no duplicates, `Compare-Object` prints nothing
+- Koin runtime resolution: a temporary JVM main (run through a Gradle init script kept outside the repo, both deleted afterwards) called `initKoin()` and resolved HttpClient, BearerTokenStore (SessionTokenStore), SessionManager, SessionLogoutService (bound in authModule), AuthRepository, StudentProfileRepository (home, consumes SessionLogoutService), AuthViewModel, RegisterViewModel, SplashViewModel, ProfileViewModel, EditProfileViewModel, and the 3 FeatureEntryProviders. All 12 resolved, with no cycle between HttpClient -> BearerTokenStore -> SessionManager.
