@@ -1,0 +1,13 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Logout shows 'session expired' (confirmed, non-blocking): with both tokens expired, the logout POST triggers a failed refresh that emits sessionExpired and races ProfileScreen's replaceAll(Login()). Mark the logout request with AuthCircuitBreaker or suppress notifySessionExpired() during logout.",
+    "Orphan active-slot tokens route to Home (likely, non-blocking): SessionManagerImpl.restore() leaves TokenRepository tokens that have no account record (e.g. 00eaca6 fake tokens), so Splash still sends the user Home. Clear the slot in restore() when there is no active account.",
+    "iOS release points at localhost (confirmed, non-blocking): Info.plist BASE_URL and the AppConfig.ios.kt fallback are both http://localhost:8080 for every configuration. Use a per-configuration build setting, or keep the production fallback.",
+    "Teacher context unverified on login (confirmed, non-blocking): any existing teacher ID is accepted and stored as the session's teacher because the backend LoginRequest/UserSummary have no teacherId. Add this to the backend issues in auth_api_impl.md.",
+    "Only the first validation field is mapped (confirmed, low): AuthErrorMapper.fieldOf reads only the first 'field: msg' segment of a multi-field VALIDATION_ERROR.",
+    "EmailAlreadyUsed mapping unscoped and unconfirmed (confirmed, low): the 409/EXISTS/DUPLICATE/CONFLICT rule applies to every AuthCall, and the real duplicate-email response is unknown. Scope it to REGISTER and adjust it after live probe (d).",
+    "Blocked live probes (non-blocking, backend-dependent): register, duplicate register, successful login, students/me 200, refresh, logout and refresh-after-logout have not been exercised. Re-run them once a teacher with branding exists."
+  ],
+  "reviewDoc": "d:/AndroidApps/JANA/JANA/.agents/tasks/auth_api_review.md"
+}
