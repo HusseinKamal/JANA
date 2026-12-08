@@ -90,7 +90,7 @@
     <string name="register_password_strong">Strong Password</string>
     <string name="register_password_medium">Medium Password</string>
     <string name="register_password_weak">Weak Password</string>
-    <string name="register_password_requirements">10+ chars, uppercase &amp; symbols</string>
+    <string name="register_password_requirements">8+ characters; uppercase and symbols make it stronger</string>
     <string name="register_password_match">Passwords match</string>
     <string name="register_terms_text">I accept Terms and Conditions</string>
     <string name="register_btn">Create Student Account &amp; Claim Credits</string>
@@ -100,7 +100,7 @@
     <string name="error_name_too_short">Name must be at least 2 characters</string>
     <string name="error_phone_required">Phone number is required</string>
     <string name="error_phone_invalid">Please enter a valid phone number</string>
-    <string name="error_password_too_short">Password must be at least 10 characters</string>
+    <string name="error_password_too_short">Password must be at least 8 characters</string>
     <string name="error_password_no_uppercase">Password needs uppercase letters</string>
     <string name="error_password_no_symbol">Password needs at least one number or symbol</string>
     <string name="error_passwords_mismatch">Passwords do not match</string>
@@ -111,14 +111,32 @@
     <string name="auth_platform_code_hint">e.g. ahmed_edu</string>
     <string name="auth_error_missing_platform_code">Please enter the teacher platform code</string>
     <!-- Register – email/username -->
-    <string name="register_email_label">Email or Username</string>
+    <string name="register_email_label">Email</string>
     <string name="register_email_hint">student@example.com</string>
     <string name="register_platform_code_label">Teacher Platform Code / ID</string>
     <string name="register_platform_code_hint">e.g. ahmed_edu</string>
     <string name="error_platform_code_required">Teacher platform code/ID is required</string>
     <string name="error_platform_code_invalid">Teacher platform code/ID must be at least 3 characters</string>
-    <string name="error_email_required">Email or username is required</string>
-    <string name="error_email_invalid">Please enter a valid email or username</string>
+    <string name="error_email_required">Email is required</string>
+    <string name="error_email_invalid">Please enter a valid email address</string>
+
+    <!-- Auth – teacher ID, email and backend errors (login + register) -->
+    <string name="auth_teacher_id_label">Teacher ID</string>
+    <string name="auth_teacher_id_hint">Paste the ID your teacher shared with you</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_email_hint">student@example.com</string>
+    <string name="error_teacher_id_required">Teacher ID is required</string>
+    <string name="error_teacher_id_invalid">Enter a valid teacher ID (UUID format)</string>
+    <string name="error_teacher_not_found">No teacher platform was found for this ID</string>
+    <string name="error_password_required">Password is required</string>
+    <string name="auth_error_invalid_credentials">Invalid email or password</string>
+    <string name="auth_error_cannot_reach_server">Cannot reach the server. Check your connection and try again.</string>
+    <string name="auth_error_server">The server had a problem. Please try again later.</string>
+    <string name="auth_error_validation">Some details are not valid. Please check and try again.</string>
+    <string name="auth_error_email_already_used">This email is already registered. Try signing in instead.</string>
+    <string name="auth_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
     <!-- Home – top bar title for the Live tab -->
     <string name="app_title_jana">Jana</string>
     <string name="teacher_title_male">Mr. %1$s</string>

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -35,6 +36,9 @@ private val TextFieldShape = RoundedCornerShape(12.dp)
  * Pass [textDirection] = [TextDirection.Ltr] for values such as phone numbers, which have no
  * strong-direction characters and would otherwise show their digit groups reversed in RTL.
  * The text stays aligned to the layout's start edge.
+ *
+ * [labelTrailing] renders at the end of the label row (e.g. a badge), [trailingContent] at the
+ * end of the input row (e.g. a visibility toggle).
  */
 @Composable
 fun JanaTextField(
@@ -49,6 +53,9 @@ fun JanaTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     leadingIcon: ImageVector? = null,
     textDirection: TextDirection = TextDirection.Unspecified,
+    labelTrailing: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val colors = MaterialTheme.colorScheme
     val isError = errorText != null
@@ -61,12 +68,21 @@ fun JanaTextField(
         else -> TextAlign.Left
     }
     Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (isError) colors.error else colors.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isError) colors.error else colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (labelTrailing != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                labelTrailing()
+            }
+        }
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -103,6 +119,7 @@ fun JanaTextField(
                             textAlign = textAlign,
                         ),
                         keyboardOptions = keyboardOptions,
+                        visualTransformation = visualTransformation,
                         singleLine = singleLine,
                         cursorBrush = SolidColor(colors.primary),
                     )
@@ -113,6 +130,10 @@ fun JanaTextField(
                             color = colors.onSurfaceVariant.copy(alpha = 0.6f),
                         )
                     }
+                }
+                if (trailingContent != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    trailingContent()
                 }
             }
         }

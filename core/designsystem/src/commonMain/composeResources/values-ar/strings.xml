@@ -90,7 +90,7 @@
     <string name="register_password_strong">كلمة مرور قوية</string>
     <string name="register_password_medium">كلمة مرور متوسطة</string>
     <string name="register_password_weak">كلمة مرور ضعيفة</string>
-    <string name="register_password_requirements">١٠+ أحرف، أحرف كبيرة ورموز</string>
+    <string name="register_password_requirements">٨ أحرف على الأقل؛ الأحرف الكبيرة والرموز تجعلها أقوى</string>
     <string name="register_password_match">كلمتا المرور متطابقتان</string>
     <string name="register_terms_text">أوافق على الشروط والأحكام</string>
     <string name="register_btn">إنشاء حساب طالب والمطالبة بالاعتمادات</string>
@@ -100,7 +100,7 @@
     <string name="error_name_too_short">يجب أن يكون الاسم حرفين على الأقل</string>
     <string name="error_phone_required">رقم الهاتف مطلوب</string>
     <string name="error_phone_invalid">يرجى إدخال رقم هاتف صحيح</string>
-    <string name="error_password_too_short">يجب أن تكون كلمة المرور ١٠ أحرف على الأقل</string>
+    <string name="error_password_too_short">يجب أن تكون كلمة المرور ٨ أحرف على الأقل</string>
     <string name="error_password_no_uppercase">تحتاج كلمة المرور إلى أحرف كبيرة</string>
     <string name="error_password_no_symbol">تحتاج كلمة المرور إلى رقم أو رمز على الأقل</string>
     <string name="error_passwords_mismatch">كلمتا المرور غير متطابقتين</string>
@@ -111,14 +111,32 @@
     <string name="auth_platform_code_hint">مثال: ahmed_edu</string>
     <string name="auth_error_missing_platform_code">يرجى إدخال كود منصة المعلم</string>
     <!-- Register – email/username -->
-    <string name="register_email_label">البريد الإلكتروني أو اسم المستخدم</string>
+    <string name="register_email_label">البريد الإلكتروني</string>
     <string name="register_email_hint">student@example.com</string>
     <string name="register_platform_code_label">كود / معرف منصة المعلم</string>
     <string name="register_platform_code_hint">مثال: ahmed_edu</string>
     <string name="error_platform_code_required">كود / معرف منصة المعلم مطلوب</string>
     <string name="error_platform_code_invalid">كود / معرف منصة المعلم يجب أن يكون 3 أحرف على الأقل</string>
-    <string name="error_email_required">البريد الإلكتروني أو اسم المستخدم مطلوب</string>
-    <string name="error_email_invalid">يرجى إدخال بريد إلكتروني أو اسم مستخدم صحيح</string>
+    <string name="error_email_required">البريد الإلكتروني مطلوب</string>
+    <string name="error_email_invalid">يرجى إدخال بريد إلكتروني صحيح</string>
+
+    <!-- Auth – teacher ID, email and backend errors (login + register) -->
+    <string name="auth_teacher_id_label">معرّف المعلم</string>
+    <string name="auth_teacher_id_hint">الصق المعرّف الذي أرسله لك معلمك</string>
+    <string name="auth_email_label">البريد الإلكتروني</string>
+    <string name="auth_email_hint">student@example.com</string>
+    <string name="error_teacher_id_required">معرّف المعلم مطلوب</string>
+    <string name="error_teacher_id_invalid">أدخل معرّف معلم صحيحاً (بصيغة UUID)</string>
+    <string name="error_teacher_not_found">لم يتم العثور على منصة معلم بهذا المعرّف</string>
+    <string name="error_password_required">كلمة المرور مطلوبة</string>
+    <string name="auth_error_invalid_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
+    <string name="auth_error_cannot_reach_server">تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="auth_error_server">حدثت مشكلة في الخادم. يرجى المحاولة لاحقاً.</string>
+    <string name="auth_error_validation">بعض البيانات غير صحيحة. يرجى المراجعة والمحاولة مرة أخرى.</string>
+    <string name="auth_error_email_already_used">هذا البريد الإلكتروني مسجّل بالفعل. جرّب تسجيل الدخول.</string>
+    <string name="auth_session_expired">انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.</string>
+    <string name="password_show">إظهار كلمة المرور</string>
+    <string name="password_hide">إخفاء كلمة المرور</string>
     <!-- Home – top bar title for the Live tab -->
     <string name="app_title_jana">جَنَى</string>
     <string name="teacher_title_male">الأستاذ %1$s</string>
