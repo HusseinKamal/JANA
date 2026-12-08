@@ -40,8 +40,7 @@ class SplashViewModelTest {
     }
 
     @Test
-    fun `auto-redirects to Home after 2 seconds regardless of login state`() = runTest(testDispatcher) {
-        // Splash always navigates to Home after the timer — no login check needed.
+    fun `auto-redirects to SignIn after 2 seconds when not logged in`() = runTest(testDispatcher) {
         val tokenRepository = TokenRepository(secureStorage)
         val viewModel = SplashViewModel(tokenRepository)
 
@@ -50,7 +49,7 @@ class SplashViewModelTest {
 
         advanceTimeBy(2_500)
 
-        assertEquals(SplashEffect.NavigateToHome, effects.firstOrNull())
+        assertEquals(SplashEffect.NavigateToSignIn, effects.firstOrNull())
         collector.cancel()
     }
 

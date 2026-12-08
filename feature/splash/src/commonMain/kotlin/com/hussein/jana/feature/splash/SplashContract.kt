@@ -4,7 +4,9 @@ import com.hussein.jana.core.common.mvi.MviEffect
 import com.hussein.jana.core.common.mvi.MviIntent
 import com.hussein.jana.core.common.mvi.MviState
 
-class SplashState : MviState
+data class SplashUiState(
+    val isCheckingSession: Boolean = true,
+) : MviState
 
 sealed interface SplashIntent : MviIntent {
     data object GetStartedClicked : SplashIntent
