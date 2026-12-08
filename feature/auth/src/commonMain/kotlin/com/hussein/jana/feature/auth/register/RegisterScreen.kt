@@ -58,6 +58,7 @@ import com.hussein.jana.core.designsystem.error_password_too_short
 import com.hussein.jana.core.designsystem.error_passwords_mismatch
 import com.hussein.jana.core.designsystem.error_phone_invalid
 import com.hussein.jana.core.designsystem.error_phone_required
+import com.hussein.jana.core.designsystem.error_platform_code_invalid
 import com.hussein.jana.core.designsystem.error_platform_code_required
 import com.hussein.jana.core.designsystem.error_terms_required
 import com.hussein.jana.core.designsystem.loading
@@ -99,13 +100,14 @@ fun RegisterFlow(
     val errPwMismatch       = stringResource(Res.string.error_passwords_mismatch)
     val errTermsRequired    = stringResource(Res.string.error_terms_required)
     val errPlatformRequired = stringResource(Res.string.error_platform_code_required)
+    val errPlatformInvalid  = stringResource(Res.string.error_platform_code_invalid)
     val errEmailRequired    = stringResource(Res.string.error_email_required)
     val errEmailInvalid     = stringResource(Res.string.error_email_invalid)
 
     LaunchedEffect(
         errNameRequired, errNameTooShort, errPhoneRequired, errPhoneInvalid,
         errPwTooShort, errPwNoUppercase, errPwNoSymbol, errPwMismatch, errTermsRequired,
-        errPlatformRequired, errEmailRequired, errEmailInvalid,
+        errPlatformRequired, errPlatformInvalid, errEmailRequired, errEmailInvalid,
     ) {
         viewModel.updateStrings(
             RegisterStrings(
@@ -119,6 +121,7 @@ fun RegisterFlow(
                 errorPasswordsMismatch   = errPwMismatch,
                 errorTermsRequired       = errTermsRequired,
                 errorPlatformCodeRequired = errPlatformRequired,
+                errorPlatformCodeInvalid  = errPlatformInvalid,
                 errorEmailRequired       = errEmailRequired,
                 errorEmailInvalid        = errEmailInvalid,
             ),

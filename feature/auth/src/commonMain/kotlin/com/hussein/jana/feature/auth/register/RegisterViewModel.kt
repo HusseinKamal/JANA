@@ -2,20 +2,14 @@ package com.hussein.jana.feature.auth.register
 
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
-import com.hussein.jana.core.datastore.TokenRepository
-import kotlinx.coroutines.delay
+import com.hussein.jana.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.launch
 
 class RegisterViewModel(
-    @Suppress("unused") private val tokenRepository: TokenRepository,
+    private val authRepository: AuthRepository,
     private var strings: RegisterStrings = RegisterStrings(),
 ) : BaseMviViewModel<RegisterState, RegisterIntent, RegisterEffect>(RegisterState()) {
 
-    /**
-     * Called from the composition layer to supply localized error strings resolved via
-     * `stringResource()`. Must be invoked in a [androidx.compose.runtime.LaunchedEffect]
-     * so that locale changes propagate without recreating the ViewModel.
-     */
     fun updateStrings(newStrings: RegisterStrings) {
         strings = newStrings
     }
@@ -59,7 +53,6 @@ class RegisterViewModel(
             )
         }
 
-        // Re-evaluate confirm password hint in real time
         val confirm = currentState().confirmPassword
         if (confirm.isNotEmpty()) {
             updateConfirmPassword(confirm)
@@ -78,7 +71,11 @@ class RegisterViewModel(
     private fun handleRegister() {
         val s = currentState()
 
-        val platformCodeError = if (s.platformCode.isBlank()) strings.errorPlatformCodeRequired else null
+        val platformCodeError = when {
+            s.platformCode.isBlank() -> strings.errorPlatformCodeRequired
+            s.platformCode.trim().length < 3 -> strings.errorPlatformCodeInvalid
+            else -> null
+        }
 
         val emailError = when {
             s.email.isBlank()                             -> strings.errorEmailRequired
@@ -94,7 +91,7 @@ class RegisterViewModel(
 
         val phoneError = when {
             s.phone.isBlank()    -> strings.errorPhoneRequired
-            s.phone.length < 10  -> strings.errorPhoneInvalid   // EG numbers are 10–11 digits
+            s.phone.length < 10  -> strings.errorPhoneInvalid
             else                  -> null
         }
 
@@ -128,9 +125,19 @@ class RegisterViewModel(
 
         setState { copy(isLoading = true, generalError = null) }
         viewModelScope.launch {
-            delay(1_000)
+            val result = authRepository.register(
+                fullName = s.fullName,
+                email = s.email,
+                phone = s.phone,
+                password = s.password,
+                platformCode = s.platformCode,
+            )
             setState { copy(isLoading = false) }
-            sendEffect(RegisterEffect.NavigateToHome)
+            if (result.isSuccess) {
+                sendEffect(RegisterEffect.NavigateToHome)
+            } else {
+                setState { copy(generalError = result.exceptionOrNull()?.message ?: "Registration failed") }
+            }
         }
     }
 }

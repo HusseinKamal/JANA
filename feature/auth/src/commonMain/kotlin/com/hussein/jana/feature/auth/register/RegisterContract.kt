@@ -16,6 +16,7 @@ data class RegisterStrings(
     val errorPasswordsMismatch: String = "",
     val errorTermsRequired: String = "",
     val errorPlatformCodeRequired: String = "",
+    val errorPlatformCodeInvalid: String = "",
     val errorEmailRequired: String = "",
     val errorEmailInvalid: String = "",
 )

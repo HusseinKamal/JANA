@@ -2,20 +2,14 @@ package com.hussein.jana.feature.auth
 
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
-import com.hussein.jana.core.datastore.TokenRepository
-import kotlinx.coroutines.delay
+import com.hussein.jana.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    @Suppress("unused") private val tokenRepository: TokenRepository,
+    private val authRepository: AuthRepository,
     private var strings: AuthStrings = AuthStrings(),
 ) : BaseMviViewModel<LoginState, LoginIntent, LoginEffect>(LoginState()) {
 
-    /**
-     * Called from the composition layer to supply localized strings resolved via
-     * `stringResource()`. Must be invoked in a [androidx.compose.runtime.LaunchedEffect]
-     * so that locale changes propagate without recreating the ViewModel.
-     */
     fun updateStrings(newStrings: AuthStrings) {
         strings = newStrings
     }
@@ -46,9 +40,18 @@ class AuthViewModel(
         }
         setState { copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            delay(1_000)
+            val result = authRepository.login(
+                email = state.identifier,
+                password = state.password,
+                platformCode = state.platformCode,
+                rememberMe = state.rememberDevice,
+            )
             setState { copy(isLoading = false) }
-            sendEffect(LoginEffect.NavigateToHome)
+            if (result.isSuccess) {
+                sendEffect(LoginEffect.NavigateToHome)
+            } else {
+                setState { copy(error = result.exceptionOrNull()?.message ?: "Login failed") }
+            }
         }
     }
 }

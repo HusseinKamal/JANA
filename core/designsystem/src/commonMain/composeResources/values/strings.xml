@@ -107,15 +107,16 @@
     <string name="error_terms_required">Please accept the terms and conditions</string>
 
     <!-- Auth – teacher platform code (login + register) -->
-    <string name="auth_platform_code_label">Teacher Platform Code</string>
+    <string name="auth_platform_code_label">Teacher Platform Code / ID</string>
     <string name="auth_platform_code_hint">e.g. ahmed_edu</string>
     <string name="auth_error_missing_platform_code">Please enter the teacher platform code</string>
     <!-- Register – email/username -->
     <string name="register_email_label">Email or Username</string>
     <string name="register_email_hint">student@example.com</string>
-    <string name="register_platform_code_label">Teacher Platform Code</string>
+    <string name="register_platform_code_label">Teacher Platform Code / ID</string>
     <string name="register_platform_code_hint">e.g. ahmed_edu</string>
-    <string name="error_platform_code_required">Teacher platform code is required</string>
+    <string name="error_platform_code_required">Teacher platform code/ID is required</string>
+    <string name="error_platform_code_invalid">Teacher platform code/ID must be at least 3 characters</string>
     <string name="error_email_required">Email or username is required</string>
     <string name="error_email_invalid">Please enter a valid email or username</string>
     <!-- Home – top bar title for the Live tab -->

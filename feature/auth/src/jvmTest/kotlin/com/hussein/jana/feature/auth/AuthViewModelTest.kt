@@ -7,6 +7,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -40,8 +41,8 @@ class AuthViewModelTest {
         secureStorage.clear()
     }
 
-    private fun buildViewModel() = AuthViewModel(
-        tokenRepository = tokenRepository,
+    private fun buildViewModel(fakeRepo: FakeAuthRepository = FakeAuthRepository(tokenRepository)) = AuthViewModel(
+        authRepository = fakeRepo,
         strings = AuthStrings(
             errorMissingFields       = "Please fill in all required fields",
             errorMissingPlatformCode = "Please enter the teacher platform code",
@@ -130,7 +131,7 @@ class AuthViewModelTest {
     fun `SignInClicked with blank fields uses localized message from AuthStrings`() =
         runTest(testDispatcher) {
             val vm = AuthViewModel(
-                tokenRepository = tokenRepository,
+                authRepository = FakeAuthRepository(tokenRepository),
                 strings = AuthStrings(errorMissingFields = "يرجى ملء جميع الحقول المطلوبة"),
             )
             vm.onIntent(LoginIntent.SignInClicked)
@@ -149,7 +150,7 @@ class AuthViewModelTest {
         vm.onIntent(LoginIntent.SignInClicked)
 
         assertEquals(true, vm.state.value.isLoading)
-        advanceTimeBy(1_500)
+        advanceUntilIdle()
         assertEquals(false, vm.state.value.isLoading)
         assertEquals(LoginEffect.NavigateToHome, effects.firstOrNull())
         collector.cancel()

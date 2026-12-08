@@ -23,6 +23,7 @@ kotlin {
             api(project(":core:designsystem"))
             implementation(project(":core:navigation"))
             implementation(project(":core:datastore"))
+            implementation(project(":core:network"))
             implementation(project(":shared-models"))
 
             implementation(libs.compose.runtime)

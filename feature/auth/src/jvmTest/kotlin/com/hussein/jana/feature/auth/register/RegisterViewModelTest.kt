@@ -2,11 +2,13 @@ package com.hussein.jana.feature.auth.register
 
 import com.hussein.jana.core.datastore.SecureStorage
 import com.hussein.jana.core.datastore.TokenRepository
+import com.hussein.jana.feature.auth.FakeAuthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -43,7 +45,7 @@ class RegisterViewModelTest {
     }
 
     private fun buildViewModel() = RegisterViewModel(
-        tokenRepository = tokenRepository,
+        authRepository = FakeAuthRepository(tokenRepository),
         strings = RegisterStrings(
             errorNameRequired         = "Full name is required",
             errorNameTooShort         = "Name must be at least 2 characters",
@@ -55,6 +57,7 @@ class RegisterViewModelTest {
             errorPasswordsMismatch    = "Passwords do not match",
             errorTermsRequired        = "Please accept the terms and conditions",
             errorPlatformCodeRequired = "Teacher platform code is required",
+            errorPlatformCodeInvalid  = "Teacher platform code/ID must be at least 3 characters",
             errorEmailRequired        = "Email or username is required",
             errorEmailInvalid         = "Please enter a valid email or username",
         ),
@@ -349,7 +352,7 @@ class RegisterViewModelTest {
         vm.onIntent(RegisterIntent.RegisterClicked)
 
         assertEquals(true, vm.state.value.isLoading)
-        advanceTimeBy(1_500)
+        advanceUntilIdle()
         assertEquals(false, vm.state.value.isLoading)
         assertEquals(RegisterEffect.NavigateToHome, effects.firstOrNull())
         collector.cancel()
