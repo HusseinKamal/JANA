@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
  */
 @Composable
 fun AuthFlow(
+    showSessionExpired: Boolean = false,   // true when the server ended the previous session
     onNavigateToHome: () -> Unit,
     onNavigateToRegister: () -> Unit,
     onNavigateToForgotPassword: () -> Unit = {},

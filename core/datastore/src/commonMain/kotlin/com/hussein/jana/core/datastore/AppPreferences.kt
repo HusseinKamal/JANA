@@ -29,6 +29,8 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
     private val KEY_NOTIF_NEW_MESSAGES = booleanPreferencesKey("notif_new_messages")
     private val KEY_NOTIF_FEEDBACK = booleanPreferencesKey("notif_feedback")
     private val KEY_NOTIF_SUBSCRIPTION_EXPIRY = booleanPreferencesKey("notif_subscription_expiry")
+    private val KEY_ACTIVE_ACCOUNT_ID = stringPreferencesKey("active_account_id")
+    private val KEY_LAST_TEACHER_ID = stringPreferencesKey("last_teacher_id")
 
     val language: Flow<String> = dataStore.data.map { it[KEY_LANGUAGE] ?: "en" }
     val isDarkMode: Flow<Boolean> = dataStore.data.map { it[KEY_DARK_MODE] ?: false }
@@ -67,5 +69,21 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setOnboarded(onboarded: Boolean) {
         dataStore.edit { it[KEY_ONBOARDED] = onboarded }
+    }
+
+    /** Id of the signed-in account record in SecureStorage. No tokens are stored here. */
+    val activeAccountId: Flow<String?> = dataStore.data.map { it[KEY_ACTIVE_ACCOUNT_ID] }
+
+    suspend fun setActiveAccountId(id: String?) {
+        dataStore.edit {
+            if (id == null) it.remove(KEY_ACTIVE_ACCOUNT_ID) else it[KEY_ACTIVE_ACCOUNT_ID] = id
+        }
+    }
+
+    /** Teacher id used for the most recent sign-in, used to prefill auth forms. */
+    val lastTeacherId: Flow<String?> = dataStore.data.map { it[KEY_LAST_TEACHER_ID] }
+
+    suspend fun setLastTeacherId(id: String) {
+        dataStore.edit { it[KEY_LAST_TEACHER_ID] = id }
     }
 }

@@ -7,7 +7,11 @@ import kotlinx.serialization.Serializable
 data object SplashRoute : NavKey
 
 sealed interface AuthRoute : NavKey {
-    @Serializable data class Login(val initialTab: String = "STUDENT") : AuthRoute
+    /** [sessionExpired] is true when the server ended the session; Login then explains why. */
+    @Serializable data class Login(
+        val initialTab: String = "STUDENT",
+        val sessionExpired: Boolean = false,
+    ) : AuthRoute
     @Serializable data object Register : AuthRoute
 }
 

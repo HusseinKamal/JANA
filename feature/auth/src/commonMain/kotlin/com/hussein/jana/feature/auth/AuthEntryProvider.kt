@@ -20,6 +20,7 @@ class AuthEntryProvider : FeatureEntryProvider {
         is AuthRoute.Login -> NavEntry(key) {
             val navigator = koinInject<AppNavigator>()
             AuthFlow(
+                showSessionExpired         = key.sessionExpired,
                 onNavigateToHome           = { navigator.replaceAll(HomeRoute.Root()) },
                 onNavigateToRegister       = { navigator.navigate(AuthRoute.Register) },
                 onNavigateToForgotPassword = { navigator.navigate(ForgotPasswordRoute) },

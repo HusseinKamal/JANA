@@ -20,6 +20,7 @@ kotlin {
             api(project(":core:navigation"))
             api(project(":core:datastore"))
             api(project(":core:database"))
+            api(project(":core:session"))
             api(libs.koin.core)
             // Expose transitive types needed by CoreModule
             api(libs.ktor.client.core)

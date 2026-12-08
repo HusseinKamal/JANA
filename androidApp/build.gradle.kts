@@ -50,7 +50,11 @@ android {
             buildConfigField("String", "BASE_URL", "\"https://api.jana.app\"")
         }
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://localhost:8080\"")
+            // Emulator default (10.0.2.2 = host loopback). Override for a physical device:
+            // ./gradlew :androidApp:assembleDebug -Pjana.baseUrl=http://<host-ip>:8080
+            // or use `adb reverse tcp:8080 tcp:8080` with -Pjana.baseUrl=http://localhost:8080
+            val debugBaseUrl = (project.findProperty("jana.baseUrl") as String?) ?: "http://10.0.2.2:8080"
+            buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
         }
     }
 

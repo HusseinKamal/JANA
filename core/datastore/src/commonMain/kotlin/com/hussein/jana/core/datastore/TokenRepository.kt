@@ -22,5 +22,10 @@ class TokenRepository(private val secureStorage: SecureStorage) {
 
     fun isLoggedIn(): Boolean = getAccessToken() != null
 
-    fun clearSession() = secureStorage.clear()
+    /** Clears only the active credential slot; other stored account records survive. */
+    fun clearSession() {
+        secureStorage.remove(KEY_ACCESS_TOKEN)
+        secureStorage.remove(KEY_REFRESH_TOKEN)
+        secureStorage.remove(KEY_USER_ID)
+    }
 }

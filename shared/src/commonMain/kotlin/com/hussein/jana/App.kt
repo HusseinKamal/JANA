@@ -2,6 +2,7 @@ package com.hussein.jana
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -16,10 +17,13 @@ import com.hussein.jana.core.designsystem.LocalAppLocale
 import com.hussein.jana.core.designsystem.LocalIsDarkMode
 import com.hussein.jana.core.designsystem.loadSavedDarkMode
 import com.hussein.jana.core.navigation.AppNavHost
+import com.hussein.jana.core.navigation.AppNavigator
+import com.hussein.jana.core.navigation.AuthRoute
 import com.hussein.jana.core.navigation.FeatureEntryProvider
 import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.core.navigation.SplashRoute
 import com.hussein.jana.core.navigation.rememberAppNavState
+import com.hussein.jana.core.session.SessionManager
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
 
@@ -34,6 +38,14 @@ fun App() {
         // flipping it inside remember{} doesn't trigger recomposition.
         val isFirstBuild = remember { booleanArrayOf(true) }
         val providers = koinInject<List<FeatureEntryProvider>>()
+        // Outside key(language) so a language switch does not restart the collector.
+        val sessionManager = koinInject<SessionManager>()
+        val navigator = koinInject<AppNavigator>()
+        LaunchedEffect(sessionManager) {
+            sessionManager.sessionExpired.collect {
+                navigator.replaceAll(AuthRoute.Login(sessionExpired = true))
+            }
+        }
         val layoutDir = if (language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
         CompositionLocalProvider(

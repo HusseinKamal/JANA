@@ -35,6 +35,7 @@ include(":core:navigation")
 include(":core:network")
 include(":core:datastore")
 include(":core:database")
+include(":core:session")
 include(":core:di")
 
 // ---- Shared models ----
