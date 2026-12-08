@@ -24,7 +24,9 @@ kotlin {
             implementation(project(":core:navigation"))
             implementation(project(":core:datastore"))
             implementation(project(":core:network"))
+            implementation(project(":core:session"))
             implementation(project(":shared-models"))
+            implementation(libs.ktor.client.core)
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

@@ -1,7 +1,10 @@
 package com.hussein.jana.feature.auth
 
-import com.hussein.jana.core.datastore.SecureStorage
-import com.hussein.jana.core.datastore.TokenRepository
+import com.hussein.jana.feature.auth.domain.model.AuthError
+import com.hussein.jana.feature.auth.domain.model.AuthResult
+import com.hussein.jana.feature.auth.domain.usecase.GetLastTeacherIdUseCase
+import com.hussein.jana.feature.auth.domain.usecase.LoginUseCase
+import com.hussein.jana.feature.auth.domain.usecase.ValidateTeacherUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -15,7 +18,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 /**
  * Unit tests for [AuthViewModel] — student login only.
@@ -24,40 +27,35 @@ import kotlin.test.assertTrue
 class AuthViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private lateinit var secureStorage: SecureStorage
-    private lateinit var tokenRepository: TokenRepository
 
     @BeforeTest
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        secureStorage = SecureStorage()
-        secureStorage.clear()
-        tokenRepository = TokenRepository(secureStorage)
     }
 
     @AfterTest
     fun teardown() {
         Dispatchers.resetMain()
-        secureStorage.clear()
     }
 
-    private fun buildViewModel(fakeRepo: FakeAuthRepository = FakeAuthRepository(tokenRepository)) = AuthViewModel(
-        authRepository = fakeRepo,
-        strings = AuthStrings(
-            errorMissingFields       = "Please fill in all required fields",
-            errorMissingPlatformCode = "Please enter the teacher platform code",
-            googleComingSoon         = "Google Sign-In coming soon",
-            facebookComingSoon       = "Facebook Sign-In coming soon",
-        ),
+    private fun buildViewModel(fakeRepo: FakeAuthRepository = FakeAuthRepository()) = AuthViewModel(
+        login = LoginUseCase(ValidateTeacherUseCase(fakeRepo), fakeRepo),
+        getLastTeacherId = GetLastTeacherIdUseCase(fakeRepo),
     )
+
+    private fun AuthViewModel.fillValidForm(password: String = "pass1234") {
+        onIntent(LoginIntent.TeacherIdChanged(TEACHER_ID))
+        onIntent(LoginIntent.EmailChanged("student@test.com"))
+        onIntent(LoginIntent.PasswordChanged(password))
+    }
 
     // ── Field changes ──────────────────────────────────────────────────────────
 
     @Test
-    fun `IdentifierChanged updates identifier in state`() = runTest(testDispatcher) {
+    fun `EmailChanged updates email in state`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(LoginIntent.IdentifierChanged("user@example.com"))
-        assertEquals("user@example.com", vm.state.value.identifier)
+        vm.onIntent(LoginIntent.EmailChanged("user@example.com"))
+        assertEquals("user@example.com", vm.state.value.email)
     }
 
     @Test
@@ -68,10 +66,17 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun `PlatformCodeChanged updates platformCode in state`() = runTest(testDispatcher) {
+    fun `TeacherIdChanged updates teacherId in state`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(LoginIntent.PlatformCodeChanged("test_platform"))
-        assertEquals("test_platform", vm.state.value.platformCode)
+        vm.onIntent(LoginIntent.TeacherIdChanged(TEACHER_ID))
+        assertEquals(TEACHER_ID, vm.state.value.teacherId)
+    }
+
+    @Test
+    fun `last teacher ID is prefilled on start`() = runTest(testDispatcher) {
+        val vm = buildViewModel(FakeAuthRepository(storedLastTeacherId = TEACHER_ID))
+        advanceUntilIdle()
+        assertEquals(TEACHER_ID, vm.state.value.teacherId)
     }
 
     // ── Toggles ────────────────────────────────────────────────────────────────
@@ -97,45 +102,48 @@ class AuthViewModelTest {
     // ── Sign-in validation ─────────────────────────────────────────────────────
 
     @Test
-    fun `SignInClicked with blank platformCode sets platform error`() = runTest(testDispatcher) {
+    fun `SignInClicked with blank teacherId sets teacher ID required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(LoginIntent.IdentifierChanged("user@test.com"))
-        vm.onIntent(LoginIntent.PasswordChanged("pass123"))
-        // platformCode is blank
+        vm.onIntent(LoginIntent.EmailChanged("user@test.com"))
+        vm.onIntent(LoginIntent.PasswordChanged("pass1234"))
         vm.onIntent(LoginIntent.SignInClicked)
-        assertEquals("Please enter the teacher platform code", vm.state.value.error)
+        assertEquals(AuthUiError.TEACHER_ID_REQUIRED, vm.state.value.teacherIdError)
         assertEquals(false, vm.state.value.isLoading)
     }
 
     @Test
-    fun `SignInClicked with blank identifier sets localized error`() = runTest(testDispatcher) {
+    fun `SignInClicked with blank email sets email required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(LoginIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(LoginIntent.PasswordChanged("pass123"))
+        vm.onIntent(LoginIntent.TeacherIdChanged(TEACHER_ID))
+        vm.onIntent(LoginIntent.PasswordChanged("pass1234"))
         vm.onIntent(LoginIntent.SignInClicked)
-        assertEquals("Please fill in all required fields", vm.state.value.error)
+        assertEquals(AuthUiError.EMAIL_REQUIRED, vm.state.value.emailError)
         assertEquals(false, vm.state.value.isLoading)
     }
 
     @Test
-    fun `SignInClicked with blank password sets localized error`() = runTest(testDispatcher) {
+    fun `SignInClicked with blank password sets password required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(LoginIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(LoginIntent.IdentifierChanged("user@test.com"))
+        vm.onIntent(LoginIntent.TeacherIdChanged(TEACHER_ID))
+        vm.onIntent(LoginIntent.EmailChanged("user@test.com"))
         vm.onIntent(LoginIntent.SignInClicked)
-        assertEquals("Please fill in all required fields", vm.state.value.error)
+        assertEquals(AuthUiError.PASSWORD_REQUIRED, vm.state.value.passwordError)
         assertEquals(false, vm.state.value.isLoading)
     }
 
     @Test
-    fun `SignInClicked with blank fields uses localized message from AuthStrings`() =
+    fun `SignInClicked with malformed teacherId and email sets typed errors without network call`() =
         runTest(testDispatcher) {
-            val vm = AuthViewModel(
-                authRepository = FakeAuthRepository(tokenRepository),
-                strings = AuthStrings(errorMissingFields = "يرجى ملء جميع الحقول المطلوبة"),
-            )
+            val repo = FakeAuthRepository()
+            val vm = buildViewModel(repo)
+            vm.onIntent(LoginIntent.TeacherIdChanged("ahmed_edu"))
+            vm.onIntent(LoginIntent.EmailChanged("not-an-email"))
+            vm.onIntent(LoginIntent.PasswordChanged("pass1234"))
             vm.onIntent(LoginIntent.SignInClicked)
-            assertEquals("Please enter the teacher platform code", vm.state.value.error)
+            advanceUntilIdle()
+            assertEquals(AuthUiError.TEACHER_ID_INVALID, vm.state.value.teacherIdError)
+            assertEquals(AuthUiError.EMAIL_INVALID, vm.state.value.emailError)
+            assertEquals(0, repo.brandingCalls)
         }
 
     @Test
@@ -144,9 +152,7 @@ class AuthViewModelTest {
         val effects = mutableListOf<LoginEffect>()
         val collector = launch { vm.effect.collect { effects.add(it) } }
 
-        vm.onIntent(LoginIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(LoginIntent.IdentifierChanged("student@test.com"))
-        vm.onIntent(LoginIntent.PasswordChanged("pass123"))
+        vm.fillValidForm()
         vm.onIntent(LoginIntent.SignInClicked)
 
         assertEquals(true, vm.state.value.isLoading)
@@ -159,19 +165,59 @@ class AuthViewModelTest {
     @Test
     fun `SignInClicked clears previous error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(LoginIntent.SignInClicked)                   // sets platform code error
-        assertEquals("Please enter the teacher platform code", vm.state.value.error)
-        vm.onIntent(LoginIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(LoginIntent.IdentifierChanged("u@t.com"))
-        vm.onIntent(LoginIntent.PasswordChanged("p"))
+        vm.onIntent(LoginIntent.SignInClicked)                   // sets teacher ID error
+        assertEquals(AuthUiError.TEACHER_ID_REQUIRED, vm.state.value.teacherIdError)
+        vm.fillValidForm(password = "p")
         vm.onIntent(LoginIntent.SignInClicked)
-        assertEquals(null, vm.state.value.error)
+        assertNull(vm.state.value.teacherIdError)
+        assertNull(vm.state.value.generalError)
+    }
+
+    // ── Backend failures ───────────────────────────────────────────────────────
+
+    @Test
+    fun `unknown teacher shows teacher not found on the teacher ID field`() = runTest(testDispatcher) {
+        val repo = FakeAuthRepository(brandingResult = AuthResult.Failure(AuthError.TeacherNotFound))
+        val vm = buildViewModel(repo)
+        vm.fillValidForm()
+        vm.onIntent(LoginIntent.SignInClicked)
+        advanceUntilIdle()
+        assertEquals(AuthUiError.TEACHER_NOT_FOUND, vm.state.value.teacherIdError)
+        assertNull(repo.lastLoginEmail)
+    }
+
+    @Test
+    fun `wrong credentials show invalid credentials banner`() = runTest(testDispatcher) {
+        val repo = FakeAuthRepository(loginResult = AuthResult.Failure(AuthError.InvalidCredentials))
+        val vm = buildViewModel(repo)
+        vm.fillValidForm()
+        vm.onIntent(LoginIntent.SignInClicked)
+        advanceUntilIdle()
+        assertEquals(AuthUiError.INVALID_CREDENTIALS, vm.state.value.generalError)
+        assertEquals(false, vm.state.value.isLoading)
+    }
+
+    @Test
+    fun `network failure shows cannot reach server`() = runTest(testDispatcher) {
+        val repo = FakeAuthRepository(brandingResult = AuthResult.Failure(AuthError.Network))
+        val vm = buildViewModel(repo)
+        vm.fillValidForm()
+        vm.onIntent(LoginIntent.SignInClicked)
+        advanceUntilIdle()
+        assertEquals(AuthUiError.CANNOT_REACH_SERVER, vm.state.value.generalError)
+    }
+
+    @Test
+    fun `ShowSessionExpired shows session expired banner`() = runTest(testDispatcher) {
+        val vm = buildViewModel()
+        vm.onIntent(LoginIntent.ShowSessionExpired)
+        assertEquals(AuthUiError.SESSION_EXPIRED, vm.state.value.generalError)
     }
 
     // ── Social / nav effects ───────────────────────────────────────────────────
 
     @Test
-    fun `GoogleSignInClicked emits ShowSnackbar with coming-soon message`() =
+    fun `GoogleSignInClicked emits ShowMessage with coming-soon message`() =
         runTest(testDispatcher) {
             val vm = buildViewModel()
             val effects = mutableListOf<LoginEffect>()
@@ -180,14 +226,12 @@ class AuthViewModelTest {
             vm.onIntent(LoginIntent.GoogleSignInClicked)
             advanceTimeBy(100)
 
-            val effect = effects.firstOrNull()
-            assertTrue(effect is LoginEffect.ShowSnackbar)
-            assertEquals("Google Sign-In coming soon", (effect as LoginEffect.ShowSnackbar).message)
+            assertEquals(LoginEffect.ShowMessage(AuthUiMessage.GOOGLE_COMING_SOON), effects.firstOrNull())
             collector.cancel()
         }
 
     @Test
-    fun `FacebookSignInClicked emits ShowSnackbar with coming-soon message`() =
+    fun `FacebookSignInClicked emits ShowMessage with coming-soon message`() =
         runTest(testDispatcher) {
             val vm = buildViewModel()
             val effects = mutableListOf<LoginEffect>()
@@ -196,9 +240,7 @@ class AuthViewModelTest {
             vm.onIntent(LoginIntent.FacebookSignInClicked)
             advanceTimeBy(100)
 
-            val effect = effects.firstOrNull()
-            assertTrue(effect is LoginEffect.ShowSnackbar)
-            assertEquals("Facebook Sign-In coming soon", (effect as LoginEffect.ShowSnackbar).message)
+            assertEquals(LoginEffect.ShowMessage(AuthUiMessage.FACEBOOK_COMING_SOON), effects.firstOrNull())
             collector.cancel()
         }
 
@@ -228,16 +270,7 @@ class AuthViewModelTest {
         collector.cancel()
     }
 
-    // ── updateStrings ──────────────────────────────────────────────────────────
-
-    @Test
-    fun `updateStrings changes subsequent error messages`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
-        vm.updateStrings(AuthStrings(
-            errorMissingPlatformCode = "يرجى إدخال كود منصة المعلم",
-            errorMissingFields = "يرجى ملء جميع الحقول المطلوبة",
-        ))
-        vm.onIntent(LoginIntent.SignInClicked)
-        assertEquals("يرجى إدخال كود منصة المعلم", vm.state.value.error)
+    private companion object {
+        const val TEACHER_ID = "3f2b8c1e-1234-4abc-9def-0123456789ab"
     }
 }

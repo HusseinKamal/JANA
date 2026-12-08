@@ -1,8 +1,13 @@
 package com.hussein.jana.feature.auth.register
 
-import com.hussein.jana.core.datastore.SecureStorage
-import com.hussein.jana.core.datastore.TokenRepository
+import com.hussein.jana.feature.auth.AuthUiError
 import com.hussein.jana.feature.auth.FakeAuthRepository
+import com.hussein.jana.feature.auth.domain.model.AuthError
+import com.hussein.jana.feature.auth.domain.model.AuthField
+import com.hussein.jana.feature.auth.domain.model.AuthResult
+import com.hussein.jana.feature.auth.domain.usecase.GetLastTeacherIdUseCase
+import com.hussein.jana.feature.auth.domain.usecase.RegisterStudentUseCase
+import com.hussein.jana.feature.auth.domain.usecase.ValidateTeacherUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -16,7 +21,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -27,50 +31,47 @@ import kotlin.test.assertTrue
 class RegisterViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private lateinit var secureStorage: SecureStorage
-    private lateinit var tokenRepository: TokenRepository
 
     @BeforeTest
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        secureStorage = SecureStorage()
-        secureStorage.clear()
-        tokenRepository = TokenRepository(secureStorage)
     }
 
     @AfterTest
     fun teardown() {
         Dispatchers.resetMain()
-        secureStorage.clear()
     }
 
-    private fun buildViewModel() = RegisterViewModel(
-        authRepository = FakeAuthRepository(tokenRepository),
-        strings = RegisterStrings(
-            errorNameRequired         = "Full name is required",
-            errorNameTooShort         = "Name must be at least 2 characters",
-            errorPhoneRequired        = "Phone number is required",
-            errorPhoneInvalid         = "Please enter a valid phone number",
-            errorPasswordTooShort     = "Password must be at least 10 characters",
-            errorPasswordNoUppercase  = "Password needs uppercase letters",
-            errorPasswordNoSymbol     = "Password needs at least one number or symbol",
-            errorPasswordsMismatch    = "Passwords do not match",
-            errorTermsRequired        = "Please accept the terms and conditions",
-            errorPlatformCodeRequired = "Teacher platform code is required",
-            errorPlatformCodeInvalid  = "Teacher platform code/ID must be at least 3 characters",
-            errorEmailRequired        = "Email or username is required",
-            errorEmailInvalid         = "Please enter a valid email or username",
-        ),
+    private fun buildViewModel(fakeRepo: FakeAuthRepository = FakeAuthRepository()) = RegisterViewModel(
+        registerStudent = RegisterStudentUseCase(ValidateTeacherUseCase(fakeRepo), fakeRepo),
+        getLastTeacherId = GetLastTeacherIdUseCase(fakeRepo),
     )
+
+    /** Fills every field with valid input; each override blanks or changes one of them. */
+    private fun RegisterViewModel.fillForm(
+        teacherId: String = TEACHER_ID,
+        email: String = "hussein@example.com",
+        fullName: String = "Hussein",
+        password: String = "AbcDefGh1!",
+        confirmPassword: String = password,
+        acceptTerms: Boolean = true,
+    ) {
+        if (teacherId.isNotEmpty()) onIntent(RegisterIntent.TeacherIdChanged(teacherId))
+        if (email.isNotEmpty()) onIntent(RegisterIntent.EmailChanged(email))
+        if (fullName.isNotEmpty()) onIntent(RegisterIntent.FullNameChanged(fullName))
+        onIntent(RegisterIntent.PasswordChanged(password))
+        onIntent(RegisterIntent.ConfirmPasswordChanged(confirmPassword))
+        if (acceptTerms) onIntent(RegisterIntent.ToggleTerms)
+    }
 
     // ── Field change intents ───────────────────────────────────────────────────
 
     @Test
-    fun `PlatformCodeChanged updates platformCode and clears error`() = runTest(testDispatcher) {
+    fun `TeacherIdChanged updates teacherId and clears error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        assertEquals("test_platform", vm.state.value.platformCode)
-        assertNull(vm.state.value.platformCodeError)
+        vm.onIntent(RegisterIntent.TeacherIdChanged(TEACHER_ID))
+        assertEquals(TEACHER_ID, vm.state.value.teacherId)
+        assertNull(vm.state.value.teacherIdError)
     }
 
     @Test
@@ -87,14 +88,6 @@ class RegisterViewModelTest {
         vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
         assertEquals("Hussein", vm.state.value.fullName)
         assertNull(vm.state.value.fullNameError)
-    }
-
-    @Test
-    fun `PhoneChanged updates phone and clears error`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        assertEquals("01012345678", vm.state.value.phone)
-        assertNull(vm.state.value.phoneError)
     }
 
     @Test
@@ -156,7 +149,7 @@ class RegisterViewModelTest {
     @Test
     fun `password with 2 criteria gives MEDIUM`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        // hasMinLength (10 chars) + hasSymbol (digit) — no uppercase
+        // hasMinLength (8+ chars) + hasSymbol (digit) — no uppercase
         vm.onIntent(RegisterIntent.PasswordChanged("abcdefghi1"))
         assertEquals(PasswordStrength.MEDIUM, vm.state.value.passwordStrength)
     }
@@ -164,7 +157,7 @@ class RegisterViewModelTest {
     @Test
     fun `password with all 3 criteria gives STRONG`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        // 10+ chars, uppercase, digit/symbol
+        // 8+ chars, uppercase, digit/symbol
         vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
         assertEquals(PasswordStrength.STRONG, vm.state.value.passwordStrength)
     }
@@ -179,183 +172,129 @@ class RegisterViewModelTest {
         assertTrue(s.passwordHasSymbol)
     }
 
-    // ── RegisterClicked validation — new required fields ──────────────────────
+    // ── RegisterClicked validation ─────────────────────────────────────────────
 
     @Test
-    fun `RegisterClicked with blank platformCode sets errorPlatformCodeRequired`() = runTest(testDispatcher) {
+    fun `RegisterClicked with blank teacherId sets teacher ID required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        // Fill all other fields correctly, leave platformCode blank
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(teacherId = "")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertNotNull(vm.state.value.platformCodeError)
+        assertEquals(AuthUiError.TEACHER_ID_REQUIRED, vm.state.value.teacherIdError)
     }
 
     @Test
-    fun `RegisterClicked with blank email sets errorEmailRequired`() = runTest(testDispatcher) {
+    fun `RegisterClicked with non-UUID teacherId sets teacher ID invalid error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        // Fill all fields including platformCode, leave email blank
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(teacherId = "ahmed_edu")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertNotNull(vm.state.value.emailError)
-    }
-
-    // ── RegisterClicked validation — existing fields ───────────────────────────
-
-    @Test
-    fun `RegisterClicked with blank name sets errorNameRequired`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
-        vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Full name is required", vm.state.value.fullNameError)
+        assertEquals(AuthUiError.TEACHER_ID_INVALID, vm.state.value.teacherIdError)
     }
 
     @Test
-    fun `RegisterClicked with single-char name sets errorNameTooShort`() = runTest(testDispatcher) {
+    fun `RegisterClicked with blank email sets email required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("A"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(email = "")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Name must be at least 2 characters", vm.state.value.fullNameError)
+        assertEquals(AuthUiError.EMAIL_REQUIRED, vm.state.value.emailError)
     }
 
     @Test
-    fun `RegisterClicked with blank phone sets errorPhoneRequired`() = runTest(testDispatcher) {
+    fun `RegisterClicked with blank name sets name required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(fullName = "")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Phone number is required", vm.state.value.phoneError)
+        assertEquals(AuthUiError.NAME_REQUIRED, vm.state.value.fullNameError)
     }
 
     @Test
-    fun `RegisterClicked with short phone sets errorPhoneInvalid`() = runTest(testDispatcher) {
+    fun `RegisterClicked with single-char name sets name too short error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("123"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(fullName = "A")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Please enter a valid phone number", vm.state.value.phoneError)
+        assertEquals(AuthUiError.NAME_TOO_SHORT, vm.state.value.fullNameError)
     }
 
     @Test
-    fun `RegisterClicked with short password sets errorPasswordTooShort`() = runTest(testDispatcher) {
+    fun `RegisterClicked with short password sets password too short error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("Ab1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("Ab1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(password = "Ab1!")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Password must be at least 10 characters", vm.state.value.passwordError)
+        assertEquals(AuthUiError.PASSWORD_TOO_SHORT, vm.state.value.passwordError)
     }
 
     @Test
-    fun `RegisterClicked with no uppercase password sets errorPasswordNoUppercase`() = runTest(testDispatcher) {
+    fun `RegisterClicked accepts an 8-char password without uppercase or symbol`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("abcdefgh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("abcdefgh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(password = "abcdefgh")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Password needs uppercase letters", vm.state.value.passwordError)
+        assertNull(vm.state.value.passwordError)
+        assertEquals(true, vm.state.value.isLoading)
     }
 
     @Test
-    fun `RegisterClicked with no symbol or digit sets errorPasswordNoSymbol`() = runTest(testDispatcher) {
+    fun `RegisterClicked with mismatched passwords sets mismatch error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        // 10+ chars, uppercase, but NO digit/symbol
-        vm.onIntent(RegisterIntent.PasswordChanged("AbCdEfGhIjKl"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbCdEfGhIjKl"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(confirmPassword = "Different1!")
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Password needs at least one number or symbol", vm.state.value.passwordError)
+        assertEquals(AuthUiError.PASSWORDS_MISMATCH, vm.state.value.confirmPasswordError)
     }
 
     @Test
-    fun `RegisterClicked with mismatched passwords sets errorPasswordsMismatch`() = runTest(testDispatcher) {
+    fun `RegisterClicked without accepting terms sets terms required error`() = runTest(testDispatcher) {
         val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("Different1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(acceptTerms = false)
         vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Passwords do not match", vm.state.value.confirmPasswordError)
-    }
-
-    @Test
-    fun `RegisterClicked without accepting terms sets errorTermsRequired`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        // No ToggleTerms
-        vm.onIntent(RegisterIntent.RegisterClicked)
-        assertEquals("Please accept the terms and conditions", vm.state.value.termsError)
+        assertEquals(AuthUiError.TERMS_REQUIRED, vm.state.value.termsError)
     }
 
     @Test
     fun `RegisterClicked with all valid inputs emits NavigateToHome`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
+        val repo = FakeAuthRepository()
+        val vm = buildViewModel(repo)
         val effects = mutableListOf<RegisterEffect>()
         val collector = launch { vm.effect.collect { effects.add(it) } }
 
-        vm.onIntent(RegisterIntent.PlatformCodeChanged("test_platform"))
-        vm.onIntent(RegisterIntent.EmailChanged("hussein@example.com"))
-        vm.onIntent(RegisterIntent.FullNameChanged("Hussein Al-Sayed"))
-        vm.onIntent(RegisterIntent.PhoneChanged("01012345678"))
-        vm.onIntent(RegisterIntent.PasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ConfirmPasswordChanged("AbcDefGh1!"))
-        vm.onIntent(RegisterIntent.ToggleTerms)
+        vm.fillForm(fullName = "  Hussein Al-Sayed ")
         vm.onIntent(RegisterIntent.RegisterClicked)
 
         assertEquals(true, vm.state.value.isLoading)
         advanceUntilIdle()
         assertEquals(false, vm.state.value.isLoading)
         assertEquals(RegisterEffect.NavigateToHome, effects.firstOrNull())
+        assertEquals("Hussein Al-Sayed", repo.lastRegisterFullName)
         collector.cancel()
+    }
+
+    // ── Backend failures ───────────────────────────────────────────────────────
+
+    @Test
+    fun `unknown teacher shows teacher not found on the teacher ID field`() = runTest(testDispatcher) {
+        val vm = buildViewModel(FakeAuthRepository(brandingResult = AuthResult.Failure(AuthError.TeacherNotFound)))
+        vm.fillForm()
+        vm.onIntent(RegisterIntent.RegisterClicked)
+        advanceUntilIdle()
+        assertEquals(AuthUiError.TEACHER_NOT_FOUND, vm.state.value.teacherIdError)
+    }
+
+    @Test
+    fun `backend password validation maps to password too short`() = runTest(testDispatcher) {
+        val repo = FakeAuthRepository(
+            registerResult = AuthResult.Failure(AuthError.Validation(AuthField.PASSWORD, "password: too short")),
+        )
+        val vm = buildViewModel(repo)
+        vm.fillForm()
+        vm.onIntent(RegisterIntent.RegisterClicked)
+        advanceUntilIdle()
+        assertEquals(AuthUiError.PASSWORD_TOO_SHORT, vm.state.value.passwordError)
+    }
+
+    @Test
+    fun `duplicate email shows email already used banner`() = runTest(testDispatcher) {
+        val vm = buildViewModel(FakeAuthRepository(registerResult = AuthResult.Failure(AuthError.EmailAlreadyUsed)))
+        vm.fillForm()
+        vm.onIntent(RegisterIntent.RegisterClicked)
+        advanceUntilIdle()
+        assertEquals(AuthUiError.EMAIL_ALREADY_USED, vm.state.value.generalError)
     }
 
     // ── SignInClicked effect ───────────────────────────────────────────────────
@@ -373,21 +312,7 @@ class RegisterViewModelTest {
         collector.cancel()
     }
 
-    // ── updateStrings ──────────────────────────────────────────────────────────
-
-    @Test
-    fun `updateStrings changes subsequent validation error messages`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
-        vm.updateStrings(
-            RegisterStrings(
-                errorNameRequired = "الاسم الكامل مطلوب",
-                errorTermsRequired = "يرجى قبول الشروط والأحكام",
-                errorPlatformCodeRequired = "كود منصة المعلم مطلوب",
-                errorEmailRequired = "البريد الإلكتروني أو اسم المستخدم مطلوب",
-            ),
-        )
-        vm.onIntent(RegisterIntent.RegisterClicked)
-        // platformCode is blank, so platformCodeError is set first
-        assertNotNull(vm.state.value.platformCodeError)
+    private companion object {
+        const val TEACHER_ID = "3f2b8c1e-1234-4abc-9def-0123456789ab"
     }
 }

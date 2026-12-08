@@ -2,23 +2,32 @@ package com.hussein.jana.feature.auth.register
 
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
-import com.hussein.jana.feature.auth.domain.repository.AuthRepository
+import com.hussein.jana.feature.auth.AuthUiError
+import com.hussein.jana.feature.auth.domain.model.AuthError
+import com.hussein.jana.feature.auth.domain.model.AuthField
+import com.hussein.jana.feature.auth.domain.model.AuthResult
+import com.hussein.jana.feature.auth.domain.usecase.GetLastTeacherIdUseCase
+import com.hussein.jana.feature.auth.domain.usecase.RegisterStudentUseCase
+import com.hussein.jana.feature.auth.domain.validation.AuthInputValidator
+import com.hussein.jana.feature.auth.toGeneralUiError
 import kotlinx.coroutines.launch
 
 class RegisterViewModel(
-    private val authRepository: AuthRepository,
-    private var strings: RegisterStrings = RegisterStrings(),
+    private val registerStudent: RegisterStudentUseCase,
+    private val getLastTeacherId: GetLastTeacherIdUseCase,
 ) : BaseMviViewModel<RegisterState, RegisterIntent, RegisterEffect>(RegisterState()) {
 
-    fun updateStrings(newStrings: RegisterStrings) {
-        strings = newStrings
+    init {
+        viewModelScope.launch {
+            val lastTeacherId = getLastTeacherId() ?: return@launch
+            if (currentState().teacherId.isBlank()) setState { copy(teacherId = lastTeacherId) }
+        }
     }
 
     override fun onIntent(intent: RegisterIntent) = when (intent) {
-        is RegisterIntent.PlatformCodeChanged          -> setState { copy(platformCode = intent.value, platformCodeError = null) }
+        is RegisterIntent.TeacherIdChanged             -> setState { copy(teacherId = intent.value, teacherIdError = null) }
         is RegisterIntent.EmailChanged                 -> setState { copy(email = intent.value, emailError = null) }
         is RegisterIntent.FullNameChanged              -> setState { copy(fullName = intent.value, fullNameError = null) }
-        is RegisterIntent.PhoneChanged                 -> setState { copy(phone = intent.value, phoneError = null) }
         is RegisterIntent.PasswordChanged              -> updatePassword(intent.value)
         is RegisterIntent.ConfirmPasswordChanged       -> updateConfirmPassword(intent.value)
         RegisterIntent.TogglePasswordVisibility        -> setState { copy(isPasswordVisible = !isPasswordVisible) }
@@ -29,7 +38,8 @@ class RegisterViewModel(
     }
 
     private fun updatePassword(pw: String) {
-        val hasMinLength = pw.length >= 10
+        // Only the length rule blocks submit (backend minimum); uppercase/symbols raise strength.
+        val hasMinLength = pw.length >= AuthInputValidator.MIN_PASSWORD_LENGTH
         val hasUpperCase = pw.any { it.isUpperCase() }
         val hasSymbol    = pw.any { !it.isLetterOrDigit() } || pw.any { it.isDigit() }
 
@@ -70,74 +80,81 @@ class RegisterViewModel(
 
     private fun handleRegister() {
         val s = currentState()
+        if (s.isLoading) return
+        val teacherId = s.teacherId.trim()
+        val email = s.email.trim()
+        val fullName = s.fullName.trim()
 
-        val platformCodeError = when {
-            s.platformCode.isBlank() -> strings.errorPlatformCodeRequired
-            s.platformCode.trim().length < 3 -> strings.errorPlatformCodeInvalid
-            else -> null
+        val teacherIdError = when {
+            teacherId.isEmpty()                        -> AuthUiError.TEACHER_ID_REQUIRED
+            !AuthInputValidator.isValidUuid(teacherId) -> AuthUiError.TEACHER_ID_INVALID
+            else                                       -> null
         }
 
         val emailError = when {
-            s.email.isBlank()                             -> strings.errorEmailRequired
-            !s.email.contains("@") && s.email.length < 3 -> strings.errorEmailInvalid
-            else                                           -> null
+            email.isEmpty()                         -> AuthUiError.EMAIL_REQUIRED
+            !AuthInputValidator.isValidEmail(email) -> AuthUiError.EMAIL_INVALID
+            else                                    -> null
         }
 
         val nameError = when {
-            s.fullName.isBlank()         -> strings.errorNameRequired
-            s.fullName.trim().length < 2 -> strings.errorNameTooShort
-            else                          -> null
+            fullName.isEmpty()  -> AuthUiError.NAME_REQUIRED
+            fullName.length < 2 -> AuthUiError.NAME_TOO_SHORT
+            else                -> null
         }
 
-        val phoneError = when {
-            s.phone.isBlank()    -> strings.errorPhoneRequired
-            s.phone.length < 10  -> strings.errorPhoneInvalid
-            else                  -> null
+        val passwordError =
+            if (s.password.length < AuthInputValidator.MIN_PASSWORD_LENGTH) AuthUiError.PASSWORD_TOO_SHORT else null
+
+        val confirmError = if (s.confirmPassword != s.password) AuthUiError.PASSWORDS_MISMATCH else null
+
+        val termsError = if (!s.acceptedTerms) AuthUiError.TERMS_REQUIRED else null
+
+        setState {
+            copy(
+                teacherIdError       = teacherIdError,
+                emailError           = emailError,
+                fullNameError        = nameError,
+                passwordError        = passwordError,
+                confirmPasswordError = confirmError,
+                termsError           = termsError,
+                generalError         = null,
+            )
         }
-
-        val passwordError = when {
-            s.password.length < 10   -> strings.errorPasswordTooShort
-            !s.passwordHasUpperCase  -> strings.errorPasswordNoUppercase
-            !s.passwordHasSymbol     -> strings.errorPasswordNoSymbol
-            else                      -> null
-        }
-
-        val confirmError = if (s.confirmPassword != s.password) strings.errorPasswordsMismatch else null
-
-        val termsError = if (!s.acceptedTerms) strings.errorTermsRequired else null
-
-        if (platformCodeError != null || emailError != null || nameError != null ||
-            phoneError != null || passwordError != null || confirmError != null || termsError != null
+        if (teacherIdError != null || emailError != null || nameError != null ||
+            passwordError != null || confirmError != null || termsError != null
         ) {
-            setState {
-                copy(
-                    platformCodeError    = platformCodeError,
-                    emailError           = emailError,
-                    fullNameError        = nameError,
-                    phoneError           = phoneError,
-                    passwordError        = passwordError,
-                    confirmPasswordError = confirmError,
-                    termsError           = termsError,
-                )
-            }
             return
         }
 
-        setState { copy(isLoading = true, generalError = null) }
+        setState { copy(isLoading = true) }
         viewModelScope.launch {
-            val result = authRepository.register(
-                fullName = s.fullName,
-                email = s.email,
-                phone = s.phone,
+            val result = registerStudent(
+                teacherId = teacherId,
+                fullName = fullName,
+                email = email,
                 password = s.password,
-                platformCode = s.platformCode,
             )
             setState { copy(isLoading = false) }
-            if (result.isSuccess) {
-                sendEffect(RegisterEffect.NavigateToHome)
-            } else {
-                setState { copy(generalError = result.exceptionOrNull()?.message ?: "Registration failed") }
+            when (result) {
+                // TODO: route to verify-email when user.emailVerified == false once an OTP flow exists.
+                is AuthResult.Success -> sendEffect(RegisterEffect.NavigateToHome)
+                is AuthResult.Failure -> showError(result.error)
             }
+        }
+    }
+
+    private fun showError(error: AuthError) = setState {
+        when (error) {
+            AuthError.TeacherNotFound -> copy(teacherIdError = AuthUiError.TEACHER_NOT_FOUND)
+            is AuthError.Validation -> when (error.field) {
+                AuthField.TEACHER_ID -> copy(teacherIdError = AuthUiError.TEACHER_ID_INVALID)
+                AuthField.EMAIL      -> copy(emailError = AuthUiError.EMAIL_INVALID)
+                AuthField.PASSWORD   -> copy(passwordError = AuthUiError.PASSWORD_TOO_SHORT)
+                AuthField.FULL_NAME  -> copy(fullNameError = AuthUiError.VALIDATION)
+                null                 -> copy(generalError = AuthUiError.VALIDATION)
+            }
+            else -> copy(generalError = error.toGeneralUiError())
         }
     }
 }

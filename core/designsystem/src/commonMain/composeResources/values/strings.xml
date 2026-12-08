@@ -58,13 +58,10 @@
     <string name="auth_facebook">Facebook</string>
     <string name="auth_welcome_student">Welcome Back to JANA</string>
     <string name="auth_subtitle_student">Sign in to access your live cohorts, mentor notes, and AI study orbit.</string>
-    <string name="auth_identifier_label">Phone Number or Email</string>
-    <string name="auth_identifier_hint">010 1234 5678 or student@...</string>
     <string name="auth_remember_device">Remember this device</string>
     <string name="auth_btn_student">Sign In to Live Classroom</string>
     <string name="auth_no_account">Don't have a JANA student account?</string>
     <string name="auth_register_link">Register</string>
-    <string name="auth_error_missing_fields">Please fill in all required fields</string>
     <string name="auth_google_coming_soon">Google Sign-In coming soon</string>
     <string name="auth_facebook_coming_soon">Facebook Sign-In coming soon</string>
 
@@ -81,9 +78,6 @@
     <string name="register_full_name_label">Full Legal Name</string>
     <string name="register_full_name_hint">Hussein Kamal</string>
     <string name="register_full_name_bilingual">Arabic or English</string>
-    <string name="register_phone_label">WhatsApp / Mobile Contact</string>
-    <string name="register_phone_hint">102 345 6789</string>
-    <string name="register_country_code">EG +20</string>
     <string name="register_security_title">Account Security</string>
     <string name="register_create_password">Create Password</string>
     <string name="register_confirm_password">Confirm Password</string>
@@ -101,22 +95,12 @@
     <string name="error_phone_required">Phone number is required</string>
     <string name="error_phone_invalid">Please enter a valid phone number</string>
     <string name="error_password_too_short">Password must be at least 8 characters</string>
-    <string name="error_password_no_uppercase">Password needs uppercase letters</string>
-    <string name="error_password_no_symbol">Password needs at least one number or symbol</string>
     <string name="error_passwords_mismatch">Passwords do not match</string>
     <string name="error_terms_required">Please accept the terms and conditions</string>
 
-    <!-- Auth – teacher platform code (login + register) -->
-    <string name="auth_platform_code_label">Teacher Platform Code / ID</string>
-    <string name="auth_platform_code_hint">e.g. ahmed_edu</string>
-    <string name="auth_error_missing_platform_code">Please enter the teacher platform code</string>
-    <!-- Register – email/username -->
+    <!-- Register – email -->
     <string name="register_email_label">Email</string>
     <string name="register_email_hint">student@example.com</string>
-    <string name="register_platform_code_label">Teacher Platform Code / ID</string>
-    <string name="register_platform_code_hint">e.g. ahmed_edu</string>
-    <string name="error_platform_code_required">Teacher platform code/ID is required</string>
-    <string name="error_platform_code_invalid">Teacher platform code/ID must be at least 3 characters</string>
     <string name="error_email_required">Email is required</string>
     <string name="error_email_invalid">Please enter a valid email address</string>
 

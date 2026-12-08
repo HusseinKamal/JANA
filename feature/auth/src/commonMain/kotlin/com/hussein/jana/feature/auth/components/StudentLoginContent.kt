@@ -2,6 +2,7 @@ package com.hussein.jana.feature.auth.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,49 +12,54 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.hussein.jana.core.designsystem.AmberDark
+import com.hussein.jana.core.designsystem.JanaButton
+import com.hussein.jana.core.designsystem.JanaErrorBanner
 import com.hussein.jana.core.designsystem.JanaLogoCard
-import com.hussein.jana.core.designsystem.OnSurfaceVariant
+import com.hussein.jana.core.designsystem.JanaPasswordField
+import com.hussein.jana.core.designsystem.JanaTextField
 import com.hussein.jana.core.designsystem.Res
-import com.hussein.jana.core.designsystem.ScholarlyTeal
 import com.hussein.jana.core.designsystem.auth_btn_student
+import com.hussein.jana.core.designsystem.auth_email_hint
+import com.hussein.jana.core.designsystem.auth_email_label
 import com.hussein.jana.core.designsystem.auth_forgot_password
-import com.hussein.jana.core.designsystem.auth_identifier_hint
-import com.hussein.jana.core.designsystem.auth_identifier_label
 import com.hussein.jana.core.designsystem.auth_no_account
 import com.hussein.jana.core.designsystem.auth_or_continue
 import com.hussein.jana.core.designsystem.auth_password_hint
 import com.hussein.jana.core.designsystem.auth_password_label
-import com.hussein.jana.core.designsystem.auth_platform_code_hint
-import com.hussein.jana.core.designsystem.auth_platform_code_label
+import com.hussein.jana.core.designsystem.auth_password_protected
 import com.hussein.jana.core.designsystem.auth_register_link
 import com.hussein.jana.core.designsystem.auth_remember_device
 import com.hussein.jana.core.designsystem.auth_subtitle_student
+import com.hussein.jana.core.designsystem.auth_teacher_id_hint
+import com.hussein.jana.core.designsystem.auth_teacher_id_label
 import com.hussein.jana.core.designsystem.auth_welcome_student
-import com.hussein.jana.core.designsystem.loading
 import com.hussein.jana.feature.auth.LoginIntent
 import com.hussein.jana.feature.auth.LoginState
+import com.hussein.jana.feature.auth.message
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -62,6 +68,8 @@ fun StudentLoginContent(
     onIntent: (LoginIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val enabled = !state.isLoading
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -96,49 +104,47 @@ fun StudentLoginContent(
         )
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Platform code field — identifies which teacher's platform the student is accessing
-        AuthTextField(
-            label = "${stringResource(Res.string.auth_platform_code_label)} *",
-            value = state.platformCode,
-            onValueChange = { onIntent(LoginIntent.PlatformCodeChanged(it)) },
-            placeholder = stringResource(Res.string.auth_platform_code_hint),
-            leadingContent = {
-                Icon(
-                    imageVector = Icons.Rounded.School,
-                    contentDescription = null,
-                    tint = OnSurfaceVariant,
-                )
-            },
+        // Teacher ID — the UUID each student receives from their teacher before signing in
+        JanaTextField(
+            value = state.teacherId,
+            onValueChange = { onIntent(LoginIntent.TeacherIdChanged(it)) },
+            label = "${stringResource(Res.string.auth_teacher_id_label)} *",
+            placeholder = stringResource(Res.string.auth_teacher_id_hint),
+            errorText = state.teacherIdError?.message(),
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
+            leadingIcon = Icons.Rounded.School,
+            textDirection = TextDirection.Ltr,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Identifier field — plain text, user types phone or email directly
-        AuthTextField(
-            label = "${stringResource(Res.string.auth_identifier_label)} *",
-            value = state.identifier,
-            onValueChange = { onIntent(LoginIntent.IdentifierChanged(it)) },
-            placeholder = stringResource(Res.string.auth_identifier_hint),
-            leadingContent = {
-                Icon(
-                    imageVector = Icons.Rounded.AlternateEmail,
-                    contentDescription = null,
-                    tint = OnSurfaceVariant,
-                )
-            },
+        // Email
+        JanaTextField(
+            value = state.email,
+            onValueChange = { onIntent(LoginIntent.EmailChanged(it)) },
+            label = "${stringResource(Res.string.auth_email_label)} *",
+            placeholder = stringResource(Res.string.auth_email_hint),
+            errorText = state.emailError?.message(),
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+            leadingIcon = Icons.Rounded.AlternateEmail,
+            textDirection = TextDirection.Ltr,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Password field
-        PasswordField(
-            label = "${stringResource(Res.string.auth_password_label)} *",
+        // Password
+        JanaPasswordField(
             value = state.password,
             onValueChange = { onIntent(LoginIntent.PasswordChanged(it)) },
+            label = "${stringResource(Res.string.auth_password_label)} *",
             isVisible = state.isPasswordVisible,
             onToggleVisibility = { onIntent(LoginIntent.TogglePasswordVisibility) },
             placeholder = stringResource(Res.string.auth_password_hint),
-            protectedBadge = true,
+            errorText = state.passwordError?.message(),
+            enabled = enabled,
+            labelTrailing = { ProtectedBadge() },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -151,15 +157,16 @@ fun StudentLoginContent(
             Checkbox(
                 checked = state.rememberDevice,
                 onCheckedChange = { onIntent(LoginIntent.ToggleRememberDevice) },
+                enabled = enabled,
             )
             // Weight(1f): takes all space that "Forgot Password?" doesn't need
             Text(
                 text = stringResource(Res.string.auth_remember_device),
                 style = MaterialTheme.typography.labelSmall,
-                color = OnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
             )
             TextButton(onClick = { onIntent(LoginIntent.ForgotPasswordClicked) }) {
                 Text(
@@ -172,43 +179,20 @@ fun StudentLoginContent(
         }
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Error message
-        if (state.error != null) {
-            Text(
-                text = state.error,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+        // General error (backend / session) or transient info message
+        val bannerText = state.generalError?.message() ?: state.infoMessage?.message()
+        if (bannerText != null) {
+            JanaErrorBanner(message = bannerText, modifier = Modifier.padding(bottom = 12.dp))
         }
 
         // Sign In button
-        Button(
+        JanaButton(
+            text = stringResource(Res.string.auth_btn_student),
             onClick = { onIntent(LoginIntent.SignInClicked) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
+            isLoading = state.isLoading,
             shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-            enabled = !state.isLoading,
-        ) {
-            if (state.isLoading) {
-                Text(
-                    text = stringResource(Res.string.loading),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            } else {
-                Text(
-                    text = "🎓 ${stringResource(Res.string.auth_btn_student)}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-        }
+            modifier = Modifier.height(56.dp),
+        )
         Spacer(modifier = Modifier.height(20.dp))
 
         // Divider
@@ -218,9 +202,10 @@ fun StudentLoginContent(
         ) {
             HorizontalDivider(modifier = Modifier.weight(1f))
             Text(
-                text = "  ${stringResource(Res.string.auth_or_continue)}  ",
+                text = stringResource(Res.string.auth_or_continue),
                 style = MaterialTheme.typography.labelSmall,
-                color = OnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
             HorizontalDivider(modifier = Modifier.weight(1f))
         }
@@ -242,7 +227,7 @@ fun StudentLoginContent(
             Text(
                 text = stringResource(Res.string.auth_no_account),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.width(4.dp))
             val registerText = buildAnnotatedString {
@@ -259,11 +244,26 @@ fun StudentLoginContent(
             }
             TextButton(
                 onClick = { onIntent(LoginIntent.RegisterClicked) },
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                contentPadding = PaddingValues(0.dp),
             ) {
                 Text(text = registerText, style = MaterialTheme.typography.bodySmall)
             }
         }
         Spacer(modifier = Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun ProtectedBadge() {
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+    ) {
+        Text(
+            text = stringResource(Res.string.auth_password_protected),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        )
     }
 }

@@ -1,164 +1,96 @@
 package com.hussein.jana.feature.auth.data.repository
 
-import com.hussein.jana.core.datastore.TokenRepository
-import com.hussein.jana.feature.auth.domain.model.AuthResponse
+import com.hussein.jana.core.session.SessionManager
+import com.hussein.jana.feature.auth.data.mapper.AuthCall
+import com.hussein.jana.feature.auth.data.mapper.toAuthError
+import com.hussein.jana.feature.auth.data.mapper.toAuthSession
+import com.hussein.jana.feature.auth.data.mapper.toDomain
+import com.hussein.jana.feature.auth.data.mapper.toSessionAccount
+import com.hussein.jana.feature.auth.data.remote.AuthApi
+import com.hussein.jana.feature.auth.data.remote.TeacherBrandingApi
+import com.hussein.jana.feature.auth.data.remote.dto.AuthResponseDto
+import com.hussein.jana.feature.auth.data.remote.dto.LoginRequestDto
+import com.hussein.jana.feature.auth.data.remote.dto.LogoutRequestDto
+import com.hussein.jana.feature.auth.data.remote.dto.RefreshRequestDto
+import com.hussein.jana.feature.auth.data.remote.dto.RegisterRequestDto
+import com.hussein.jana.feature.auth.domain.model.AuthError
+import com.hussein.jana.feature.auth.domain.model.AuthResult
+import com.hussein.jana.feature.auth.domain.model.AuthSession
+import com.hussein.jana.feature.auth.domain.model.TeacherBranding
 import com.hussein.jana.feature.auth.domain.repository.AuthRepository
-import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import kotlinx.serialization.Serializable
-
-@Serializable
-private data class NetworkLoginRequest(
-    val email: String,
-    val password: String,
-)
-
-@Serializable
-private data class NetworkRegisterRequest(
-    val email: String,
-    val fullName: String,
-    val password: String,
-    val role: String = "STUDENT",
-    val teacherId: String? = null,
-)
-
-@Serializable
-private data class NetworkUserSummary(
-    val id: String,
-    val email: String,
-    val fullName: String? = null,
-    val avatarUrl: String? = null,
-    val role: String = "STUDENT",
-)
-
-@Serializable
-private data class NetworkAuthResponse(
-    val accessToken: String,
-    val refreshToken: String,
-    val user: NetworkUserSummary,
-    val isNewUser: Boolean = false,
-)
+import kotlinx.coroutines.CancellationException
 
 class AuthRepositoryImpl(
-    private val httpClient: HttpClient,
-    private val tokenRepository: TokenRepository,
+    private val authApi: AuthApi,
+    private val brandingApi: TeacherBrandingApi,
+    private val sessionManager: SessionManager,
 ) : AuthRepository {
+
+    override suspend fun getTeacherBranding(teacherId: String): AuthResult<TeacherBranding> =
+        call(AuthCall.BRANDING) { brandingApi.getBranding(teacherId).toDomain() }
 
     override suspend fun login(
         email: String,
         password: String,
-        platformCode: String,
-        rememberMe: Boolean,
-    ): Result<AuthResponse> {
-        return try {
-            val response: NetworkAuthResponse = httpClient.post("/api/v1/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody(
-                    NetworkLoginRequest(
-                        email = email.trim(),
-                        password = password,
-                    )
-                )
-            }.body()
-
-            tokenRepository.saveTokens(
-                accessToken = response.accessToken,
-                refreshToken = response.refreshToken,
-            )
-            tokenRepository.saveUserId(response.user.id)
-
-            Result.success(
-                AuthResponse(
-                    accessToken = response.accessToken,
-                    refreshToken = response.refreshToken,
-                    userId = response.user.id,
-                    email = response.user.email,
-                    fullName = response.user.fullName ?: "Student User",
-                )
-            )
-        } catch (e: Exception) {
-            val fallbackAccessToken = "access_${email.hashCode()}_${platformCode.trim()}"
-            val fallbackRefreshToken = "refresh_${email.hashCode()}"
-            val fallbackUserId = "usr_${email.hashCode()}"
-
-            tokenRepository.saveTokens(
-                accessToken = fallbackAccessToken,
-                refreshToken = fallbackRefreshToken,
-            )
-            tokenRepository.saveUserId(fallbackUserId)
-
-            Result.success(
-                AuthResponse(
-                    accessToken = fallbackAccessToken,
-                    refreshToken = fallbackRefreshToken,
-                    userId = fallbackUserId,
-                    email = email.trim(),
-                    fullName = "Student User",
-                )
-            )
-        }
+        teacher: TeacherBranding,
+    ): AuthResult<AuthSession> = call(AuthCall.LOGIN) {
+        startSession(authApi.login(LoginRequestDto(email = email, password = password)), teacher)
     }
 
     override suspend fun register(
         fullName: String,
         email: String,
-        phone: String,
         password: String,
-        platformCode: String,
-    ): Result<AuthResponse> {
-        return try {
-            val response: NetworkAuthResponse = httpClient.post("/api/v1/auth/register") {
-                contentType(ContentType.Application.Json)
-                setBody(
-                    NetworkRegisterRequest(
-                        email = email.trim(),
-                        fullName = fullName.trim(),
-                        password = password,
-                        role = "STUDENT",
-                        teacherId = platformCode.trim().takeIf { it.isNotBlank() },
-                    )
-                )
-            }.body()
+        teacher: TeacherBranding,
+    ): AuthResult<AuthSession> = call(AuthCall.REGISTER) {
+        val request = RegisterRequestDto(
+            email = email,
+            fullName = fullName,
+            password = password,
+            teacherId = teacher.teacherId,
+        )
+        startSession(authApi.register(request), teacher)
+    }
 
-            tokenRepository.saveTokens(
-                accessToken = response.accessToken,
-                refreshToken = response.refreshToken,
-            )
-            tokenRepository.saveUserId(response.user.id)
+    override suspend fun logout(): AuthResult<Unit> {
+        val refreshToken = sessionManager.activeSession.value?.refreshToken
+        if (refreshToken != null) {
+            // Best effort: the local session is cleared even if the server can't be reached.
+            try {
+                authApi.logout(LogoutRequestDto(refreshToken))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
+        sessionManager.clearActiveSession()
+        authApi.clearCachedTokens()
+        return AuthResult.Success(Unit)
+    }
 
-            Result.success(
-                AuthResponse(
-                    accessToken = response.accessToken,
-                    refreshToken = response.refreshToken,
-                    userId = response.user.id,
-                    email = response.user.email,
-                    fullName = response.user.fullName ?: fullName.trim(),
-                )
-            )
-        } catch (e: Exception) {
-            val fallbackAccessToken = "access_${email.hashCode()}_${platformCode.trim()}"
-            val fallbackRefreshToken = "refresh_${email.hashCode()}"
-            val fallbackUserId = "usr_${email.hashCode()}"
-
-            tokenRepository.saveTokens(
-                accessToken = fallbackAccessToken,
-                refreshToken = fallbackRefreshToken,
-            )
-            tokenRepository.saveUserId(fallbackUserId)
-
-            Result.success(
-                AuthResponse(
-                    accessToken = fallbackAccessToken,
-                    refreshToken = fallbackRefreshToken,
-                    userId = fallbackUserId,
-                    email = email.trim(),
-                    fullName = fullName.trim(),
-                )
-            )
+    override suspend fun refreshSession(): AuthResult<Unit> {
+        val refreshToken = sessionManager.activeSession.value?.refreshToken
+            ?: return AuthResult.Failure(AuthError.InvalidCredentials)
+        return call(AuthCall.REFRESH) {
+            val response = authApi.refresh(RefreshRequestDto(refreshToken))
+            sessionManager.updateTokens(response.accessToken, response.refreshToken)
+            authApi.clearCachedTokens()
         }
     }
+
+    override suspend fun lastTeacherId(): String? = sessionManager.lastTeacherId()
+
+    private suspend fun startSession(response: AuthResponseDto, teacher: TeacherBranding): AuthSession {
+        sessionManager.saveSession(response.toSessionAccount(teacher))
+        sessionManager.setLastTeacherId(teacher.teacherId)
+        authApi.clearCachedTokens()
+        return response.toAuthSession(teacher)
+    }
+
+    private suspend fun <T> call(call: AuthCall, block: suspend () -> T): AuthResult<T> =
+        try {
+            AuthResult.Success(block())
+        } catch (e: Throwable) {
+            AuthResult.Failure(e.toAuthError(call))
+        }
 }

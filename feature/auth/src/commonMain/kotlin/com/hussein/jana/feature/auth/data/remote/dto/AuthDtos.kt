@@ -1,0 +1,54 @@
+package com.hussein.jana.feature.auth.data.remote.dto
+
+import kotlinx.serialization.Serializable
+
+/** OpenAPI `LoginRequest`. */
+@Serializable
+data class LoginRequestDto(
+    val email: String,
+    val password: String,
+)
+
+/** OpenAPI `RegisterRequest`. The app only registers students. */
+@Serializable
+data class RegisterRequestDto(
+    val email: String,
+    val fullName: String,
+    val password: String,
+    val role: String = "STUDENT",
+    val teacherId: String,
+)
+
+/** OpenAPI `RefreshRequest`, also the body of logout. */
+@Serializable
+data class LogoutRequestDto(
+    val refreshToken: String,
+)
+
+/** OpenAPI `RefreshRequest`. */
+@Serializable
+data class RefreshRequestDto(
+    val refreshToken: String,
+)
+
+/** OpenAPI `AuthResponse`. */
+@Serializable
+data class AuthResponseDto(
+    val accessToken: String,
+    val refreshToken: String,
+    val user: UserSummaryDto,
+    val isNewUser: Boolean,
+)
+
+/** OpenAPI `UserSummary`. */
+@Serializable
+data class UserSummaryDto(
+    val id: String,
+    val email: String,
+    val fullName: String? = null,
+    val avatarUrl: String? = null,
+    val role: String,
+    val status: String,
+    val emailVerified: Boolean,
+    val profileComplete: Boolean,
+)

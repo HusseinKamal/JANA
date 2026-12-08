@@ -6,22 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.hussein.jana.core.designsystem.Res
-import com.hussein.jana.core.designsystem.VellumCanvas
-import com.hussein.jana.core.designsystem.auth_error_missing_fields
-import com.hussein.jana.core.designsystem.auth_error_missing_platform_code
-import com.hussein.jana.core.designsystem.auth_facebook_coming_soon
-import com.hussein.jana.core.designsystem.auth_google_coming_soon
 import com.hussein.jana.feature.auth.components.StudentLoginContent
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-
-import androidx.compose.material3.MaterialTheme
 
 /**
  * Stateful entry point for the student login screen.
@@ -38,23 +30,11 @@ fun AuthFlow(
     onNavigateBack: () -> Unit = {},   // kept for navigation compatibility
 ) {
     val viewModel: AuthViewModel = koinViewModel()
-
-    val errorMissingFields    = stringResource(Res.string.auth_error_missing_fields)
-    val errorMissingPlatform  = stringResource(Res.string.auth_error_missing_platform_code)
-    val googleComingSoon      = stringResource(Res.string.auth_google_coming_soon)
-    val facebookComingSoon    = stringResource(Res.string.auth_facebook_coming_soon)
-    LaunchedEffect(errorMissingFields, errorMissingPlatform, googleComingSoon, facebookComingSoon) {
-        viewModel.updateStrings(
-            AuthStrings(
-                errorMissingFields       = errorMissingFields,
-                errorMissingPlatformCode = errorMissingPlatform,
-                googleComingSoon         = googleComingSoon,
-                facebookComingSoon       = facebookComingSoon,
-            ),
-        )
-    }
-
     val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(showSessionExpired) {
+        if (showSessionExpired) viewModel.onIntent(LoginIntent.ShowSessionExpired)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -62,7 +42,7 @@ fun AuthFlow(
                 LoginEffect.NavigateToHome           -> onNavigateToHome()
                 LoginEffect.NavigateToRegister       -> onNavigateToRegister()
                 LoginEffect.NavigateToForgotPassword -> onNavigateToForgotPassword()
-                is LoginEffect.ShowSnackbar          ->
+                is LoginEffect.ShowMessage           ->
                     viewModel.onIntent(LoginIntent.ShowInfoMessage(effect.message))
             }
         }

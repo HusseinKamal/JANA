@@ -1,6 +1,6 @@
 package com.hussein.jana.feature.home.tabs.profile.data.repository
 
-import com.hussein.jana.core.datastore.TokenRepository
+import com.hussein.jana.core.session.SessionLogoutService
 import com.hussein.jana.feature.home.tabs.profile.data.mock.MockStudentData
 import com.hussein.jana.feature.home.tabs.profile.domain.model.StudentProfile
 import com.hussein.jana.feature.home.tabs.profile.domain.repository.StudentProfileRepository
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 
 /** Keeps the profile in memory so Edit Profile and the Profile tab always show the same data. */
 class StudentProfileRepositoryImpl(
-    private val tokenRepository: TokenRepository,
+    private val sessionLogoutService: SessionLogoutService,
 ) : StudentProfileRepository {
 
     private val profile = MutableStateFlow(MockStudentData.profile)
@@ -38,11 +38,8 @@ class StudentProfileRepositoryImpl(
         return Result.success(profile.value)
     }
 
-    // TODO: replace with real API call — POST /api/v1/auth/logout, and clear real tokens and
-    //  cached data (courses, chat) for each teacher account.
     override suspend fun logout(): Result<Unit> {
-        delay(400)
-        tokenRepository.clearSession()
+        sessionLogoutService.logout()
         profile.value = MockStudentData.profile
         return Result.success(Unit)
     }

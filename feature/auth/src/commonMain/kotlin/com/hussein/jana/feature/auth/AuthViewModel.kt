@@ -2,56 +2,93 @@ package com.hussein.jana.feature.auth
 
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
-import com.hussein.jana.feature.auth.domain.repository.AuthRepository
+import com.hussein.jana.feature.auth.domain.model.AuthError
+import com.hussein.jana.feature.auth.domain.model.AuthField
+import com.hussein.jana.feature.auth.domain.model.AuthResult
+import com.hussein.jana.feature.auth.domain.usecase.GetLastTeacherIdUseCase
+import com.hussein.jana.feature.auth.domain.usecase.LoginUseCase
+import com.hussein.jana.feature.auth.domain.validation.AuthInputValidator
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    private val authRepository: AuthRepository,
-    private var strings: AuthStrings = AuthStrings(),
+    private val login: LoginUseCase,
+    private val getLastTeacherId: GetLastTeacherIdUseCase,
 ) : BaseMviViewModel<LoginState, LoginIntent, LoginEffect>(LoginState()) {
 
-    fun updateStrings(newStrings: AuthStrings) {
-        strings = newStrings
+    init {
+        viewModelScope.launch {
+            val lastTeacherId = getLastTeacherId() ?: return@launch
+            if (currentState().teacherId.isBlank()) setState { copy(teacherId = lastTeacherId) }
+        }
     }
 
     override fun onIntent(intent: LoginIntent) = when (intent) {
-        is LoginIntent.PlatformCodeChanged  -> setState { copy(platformCode = intent.value) }
-        is LoginIntent.IdentifierChanged    -> setState { copy(identifier = intent.value) }
-        is LoginIntent.PasswordChanged      -> setState { copy(password = intent.value) }
+        is LoginIntent.TeacherIdChanged     -> setState { copy(teacherId = intent.value, teacherIdError = null) }
+        is LoginIntent.EmailChanged         -> setState { copy(email = intent.value, emailError = null) }
+        is LoginIntent.PasswordChanged      -> setState { copy(password = intent.value, passwordError = null) }
         LoginIntent.TogglePasswordVisibility -> setState { copy(isPasswordVisible = !isPasswordVisible) }
         LoginIntent.ToggleRememberDevice    -> setState { copy(rememberDevice = !rememberDevice) }
         LoginIntent.SignInClicked           -> handleSignIn()
-        LoginIntent.GoogleSignInClicked     -> sendEffect(LoginEffect.ShowSnackbar(strings.googleComingSoon))
-        LoginIntent.FacebookSignInClicked   -> sendEffect(LoginEffect.ShowSnackbar(strings.facebookComingSoon))
+        LoginIntent.ShowSessionExpired      -> setState { copy(generalError = AuthUiError.SESSION_EXPIRED, infoMessage = null) }
+        LoginIntent.GoogleSignInClicked     -> sendEffect(LoginEffect.ShowMessage(AuthUiMessage.GOOGLE_COMING_SOON))
+        LoginIntent.FacebookSignInClicked   -> sendEffect(LoginEffect.ShowMessage(AuthUiMessage.FACEBOOK_COMING_SOON))
         LoginIntent.ForgotPasswordClicked   -> sendEffect(LoginEffect.NavigateToForgotPassword)
         LoginIntent.RegisterClicked         -> sendEffect(LoginEffect.NavigateToRegister)
-        is LoginIntent.ShowInfoMessage      -> setState { copy(error = intent.message) }
+        is LoginIntent.ShowInfoMessage      -> setState { copy(infoMessage = intent.message, generalError = null) }
     }
 
     private fun handleSignIn() {
         val state = currentState()
-        if (state.platformCode.isBlank()) {
-            setState { copy(error = strings.errorMissingPlatformCode) }
-            return
+        if (state.isLoading) return
+        val teacherId = state.teacherId.trim()
+        val email = state.email.trim()
+
+        val teacherIdError = when {
+            teacherId.isEmpty()                         -> AuthUiError.TEACHER_ID_REQUIRED
+            !AuthInputValidator.isValidUuid(teacherId)  -> AuthUiError.TEACHER_ID_INVALID
+            else                                        -> null
         }
-        if (state.identifier.isBlank() || state.password.isBlank()) {
-            setState { copy(error = strings.errorMissingFields) }
-            return
+        val emailError = when {
+            email.isEmpty()                         -> AuthUiError.EMAIL_REQUIRED
+            !AuthInputValidator.isValidEmail(email) -> AuthUiError.EMAIL_INVALID
+            else                                    -> null
         }
-        setState { copy(isLoading = true, error = null) }
-        viewModelScope.launch {
-            val result = authRepository.login(
-                email = state.identifier,
-                password = state.password,
-                platformCode = state.platformCode,
-                rememberMe = state.rememberDevice,
+        val passwordError = if (state.password.isBlank()) AuthUiError.PASSWORD_REQUIRED else null
+
+        setState {
+            copy(
+                teacherIdError = teacherIdError,
+                emailError = emailError,
+                passwordError = passwordError,
+                generalError = null,
+                infoMessage = null,
             )
+        }
+        if (teacherIdError != null || emailError != null || passwordError != null) return
+
+        setState { copy(isLoading = true) }
+        viewModelScope.launch {
+            val result = login(teacherId, email, state.password)
             setState { copy(isLoading = false) }
-            if (result.isSuccess) {
-                sendEffect(LoginEffect.NavigateToHome)
-            } else {
-                setState { copy(error = result.exceptionOrNull()?.message ?: "Login failed") }
+            when (result) {
+                // TODO: route to verify-email when user.emailVerified == false once an OTP flow exists.
+                is AuthResult.Success -> sendEffect(LoginEffect.NavigateToHome)
+                is AuthResult.Failure -> showError(result.error)
             }
+        }
+    }
+
+    private fun showError(error: AuthError) = setState {
+        when (error) {
+            AuthError.TeacherNotFound -> copy(teacherIdError = AuthUiError.TEACHER_NOT_FOUND)
+            is AuthError.Validation -> when (error.field) {
+                AuthField.TEACHER_ID -> copy(teacherIdError = AuthUiError.TEACHER_ID_INVALID)
+                AuthField.EMAIL      -> copy(emailError = AuthUiError.EMAIL_INVALID)
+                AuthField.PASSWORD   -> copy(passwordError = AuthUiError.VALIDATION)
+                AuthField.FULL_NAME,
+                null                 -> copy(generalError = AuthUiError.VALIDATION)
+            }
+            else -> copy(generalError = error.toGeneralUiError())
         }
     }
 }

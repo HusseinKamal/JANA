@@ -21,11 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -44,30 +40,18 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.hussein.jana.core.designsystem.AmberDark
+import com.hussein.jana.core.designsystem.JanaButton
+import com.hussein.jana.core.designsystem.JanaErrorBanner
 import com.hussein.jana.core.designsystem.OnSurfaceVariant
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.ScholarlyTeal
-import com.hussein.jana.core.designsystem.VellumCanvas
-import com.hussein.jana.core.designsystem.error_email_invalid
-import com.hussein.jana.core.designsystem.error_email_required
-import com.hussein.jana.core.designsystem.error_name_required
-import com.hussein.jana.core.designsystem.error_name_too_short
-import com.hussein.jana.core.designsystem.error_password_no_symbol
-import com.hussein.jana.core.designsystem.error_password_no_uppercase
-import com.hussein.jana.core.designsystem.error_password_too_short
-import com.hussein.jana.core.designsystem.error_passwords_mismatch
-import com.hussein.jana.core.designsystem.error_phone_invalid
-import com.hussein.jana.core.designsystem.error_phone_required
-import com.hussein.jana.core.designsystem.error_platform_code_invalid
-import com.hussein.jana.core.designsystem.error_platform_code_required
-import com.hussein.jana.core.designsystem.error_terms_required
-import com.hussein.jana.core.designsystem.loading
 import com.hussein.jana.core.designsystem.register_btn
 import com.hussein.jana.core.designsystem.register_have_account
 import com.hussein.jana.core.designsystem.register_sign_in_link
 import com.hussein.jana.core.designsystem.register_step_label
 import com.hussein.jana.core.designsystem.register_step_progress
 import com.hussein.jana.core.designsystem.register_terms_text
+import com.hussein.jana.feature.auth.message
 import com.hussein.jana.feature.auth.register.components.AccountSecurityCard
 import com.hussein.jana.feature.auth.register.components.PersonalCredentialsCard
 import com.hussein.jana.feature.auth.register.components.RegisterTopBar
@@ -88,46 +72,6 @@ fun RegisterFlow(
     onNavigateBack: () -> Unit,
 ) {
     val viewModel: RegisterViewModel = koinViewModel()
-
-    // Resolve all localized error strings here and inject into ViewModel
-    val errNameRequired     = stringResource(Res.string.error_name_required)
-    val errNameTooShort     = stringResource(Res.string.error_name_too_short)
-    val errPhoneRequired    = stringResource(Res.string.error_phone_required)
-    val errPhoneInvalid     = stringResource(Res.string.error_phone_invalid)
-    val errPwTooShort       = stringResource(Res.string.error_password_too_short)
-    val errPwNoUppercase    = stringResource(Res.string.error_password_no_uppercase)
-    val errPwNoSymbol       = stringResource(Res.string.error_password_no_symbol)
-    val errPwMismatch       = stringResource(Res.string.error_passwords_mismatch)
-    val errTermsRequired    = stringResource(Res.string.error_terms_required)
-    val errPlatformRequired = stringResource(Res.string.error_platform_code_required)
-    val errPlatformInvalid  = stringResource(Res.string.error_platform_code_invalid)
-    val errEmailRequired    = stringResource(Res.string.error_email_required)
-    val errEmailInvalid     = stringResource(Res.string.error_email_invalid)
-
-    LaunchedEffect(
-        errNameRequired, errNameTooShort, errPhoneRequired, errPhoneInvalid,
-        errPwTooShort, errPwNoUppercase, errPwNoSymbol, errPwMismatch, errTermsRequired,
-        errPlatformRequired, errPlatformInvalid, errEmailRequired, errEmailInvalid,
-    ) {
-        viewModel.updateStrings(
-            RegisterStrings(
-                errorNameRequired        = errNameRequired,
-                errorNameTooShort        = errNameTooShort,
-                errorPhoneRequired       = errPhoneRequired,
-                errorPhoneInvalid        = errPhoneInvalid,
-                errorPasswordTooShort    = errPwTooShort,
-                errorPasswordNoUppercase = errPwNoUppercase,
-                errorPasswordNoSymbol    = errPwNoSymbol,
-                errorPasswordsMismatch   = errPwMismatch,
-                errorTermsRequired       = errTermsRequired,
-                errorPlatformCodeRequired = errPlatformRequired,
-                errorPlatformCodeInvalid  = errPlatformInvalid,
-                errorEmailRequired       = errEmailRequired,
-                errorEmailInvalid        = errEmailInvalid,
-            ),
-        )
-    }
-
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(Unit) {
@@ -198,14 +142,8 @@ fun RegisterScreen(
                 // Terms & Conditions checkbox
                 TermsRow(state = state, onIntent = onIntent)
 
-                // General error
-                if (state.generalError != null) {
-                    Text(
-                        text = state.generalError,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
+                // General error (backend)
+                state.generalError?.let { JanaErrorBanner(message = it.message()) }
 
                 // Primary CTA button
                 RegisterButton(state = state, onIntent = onIntent)
@@ -286,6 +224,7 @@ private fun TermsRow(
             Checkbox(
                 checked = state.acceptedTerms,
                 onCheckedChange = { onIntent(RegisterIntent.ToggleTerms) },
+                enabled = !state.isLoading,
                 colors = CheckboxDefaults.colors(
                     checkedColor = ScholarlyTeal,
                     uncheckedColor = OnSurfaceVariant,
@@ -299,7 +238,7 @@ private fun TermsRow(
         }
         if (state.termsError != null) {
             Text(
-                text = state.termsError,
+                text = state.termsError.message(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(start = 12.dp),
@@ -314,46 +253,15 @@ private fun RegisterButton(
     onIntent: (RegisterIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(
+    JanaButton(
+        text = stringResource(Res.string.register_btn),
         onClick = { onIntent(RegisterIntent.RegisterClicked) },
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp),
+        isLoading = state.isLoading,
         shape = RoundedCornerShape(50),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-        enabled = !state.isLoading,
-    ) {
-        if (state.isLoading) {
-            Text(
-                text = stringResource(Res.string.loading),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(Res.string.register_btn),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
+        leadingIcon = Icons.Rounded.AutoAwesome,
+        trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
+        modifier = modifier.height(56.dp),
+    )
 }
 
 @Composable

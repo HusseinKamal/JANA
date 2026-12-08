@@ -1,0 +1,15 @@
+package com.hussein.jana.feature.auth.domain.model
+
+enum class AuthField { EMAIL, PASSWORD, FULL_NAME, TEACHER_ID }
+
+sealed interface AuthError {
+    data object InvalidCredentials : AuthError
+
+    /** Input rejected by the client or the backend. [field] is null when it can't be identified. */
+    data class Validation(val field: AuthField?, val message: String?) : AuthError
+
+    data object TeacherNotFound : AuthError
+    data object EmailAlreadyUsed : AuthError
+    data object Network : AuthError
+    data object Unknown : AuthError
+}

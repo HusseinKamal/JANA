@@ -21,16 +21,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hussein.jana.core.designsystem.JanaCard
-import com.hussein.jana.core.designsystem.OnSurfaceVariant
+import com.hussein.jana.core.designsystem.JanaPasswordField
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.ScholarlyTeal
 import com.hussein.jana.core.designsystem.SuccessGreen
+import com.hussein.jana.core.designsystem.auth_password_dots
+import com.hussein.jana.core.designsystem.error_passwords_mismatch
 import com.hussein.jana.core.designsystem.register_confirm_password
 import com.hussein.jana.core.designsystem.register_create_password
 import com.hussein.jana.core.designsystem.register_password_match
 import com.hussein.jana.core.designsystem.register_security_title
-import com.hussein.jana.core.designsystem.error_passwords_mismatch
-import com.hussein.jana.feature.auth.components.PasswordField
+import com.hussein.jana.feature.auth.message
 import com.hussein.jana.feature.auth.register.PasswordStrength
 import com.hussein.jana.feature.auth.register.RegisterIntent
 import com.hussein.jana.feature.auth.register.RegisterState
@@ -39,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * "Account Security" card — Create Password (with strength indicator) + Confirm Password.
  *
- * Both fields delegate to [PasswordField] so visibility-toggle logic, keyboard type, and
+ * Both fields use [JanaPasswordField] so visibility-toggle logic, keyboard type, and
  * PasswordVisualTransformation are not duplicated here.
  */
 @Composable
@@ -50,6 +51,8 @@ fun AccountSecurityCard(
 ) {
     val passwordMatch    = stringResource(Res.string.register_password_match)
     val passwordMismatch = stringResource(Res.string.error_passwords_mismatch)
+    val placeholder      = stringResource(Res.string.auth_password_dots)
+    val enabled          = !state.isLoading
 
     JanaCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp)) {
@@ -73,31 +76,18 @@ fun AccountSecurityCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             // ── Create Password field ─────────────────────────────────────────
-            PasswordField(
-                label = stringResource(Res.string.register_create_password),
+            JanaPasswordField(
                 value = state.password,
                 onValueChange = { onIntent(RegisterIntent.PasswordChanged(it)) },
+                label = stringResource(Res.string.register_create_password),
                 isVisible = state.isPasswordVisible,
                 onToggleVisibility = { onIntent(RegisterIntent.TogglePasswordVisibility) },
-                placeholder = "••••••••••",
+                placeholder = placeholder,
+                errorText = state.passwordError?.message(),
+                enabled = enabled,
+                leadingIcon = Icons.Rounded.Key,
                 modifier = Modifier.fillMaxWidth(),
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
-                        contentDescription = null,
-                        tint = OnSurfaceVariant,
-                    )
-                },
             )
-
-            if (state.passwordError != null) {
-                Text(
-                    text = state.passwordError,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
 
             // ── Password strength indicator (real-time) ───────────────────────
             if (state.passwordStrength != PasswordStrength.NONE) {
@@ -108,32 +98,21 @@ fun AccountSecurityCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             // ── Confirm Password field ────────────────────────────────────────
-            PasswordField(
-                label = stringResource(Res.string.register_confirm_password),
+            JanaPasswordField(
                 value = state.confirmPassword,
                 onValueChange = { onIntent(RegisterIntent.ConfirmPasswordChanged(it)) },
+                label = stringResource(Res.string.register_confirm_password),
                 isVisible = state.isConfirmPasswordVisible,
                 onToggleVisibility = { onIntent(RegisterIntent.ToggleConfirmPasswordVisibility) },
-                placeholder = "••••••••••",
+                placeholder = placeholder,
+                errorText = state.confirmPasswordError?.message(),
+                enabled = enabled,
+                leadingIcon = Icons.Rounded.Sync,
                 modifier = Modifier.fillMaxWidth(),
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Sync,
-                        contentDescription = null,
-                        tint = OnSurfaceVariant,
-                    )
-                },
             )
 
             // ── Confirm password hint (real-time match / mismatch) ────────────
-            if (state.confirmPasswordError != null) {
-                Text(
-                    text = state.confirmPasswordError,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            } else if (state.confirmPassword.isNotEmpty()) {
+            if (state.confirmPasswordError == null && state.confirmPassword.isNotEmpty()) {
                 val matches = state.confirmPassword == state.password
                 Text(
                     text = if (matches) passwordMatch else passwordMismatch,
