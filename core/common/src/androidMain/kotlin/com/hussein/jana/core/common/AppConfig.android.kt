@@ -11,4 +11,4 @@ fun initAppBaseUrl(url: String) {
 }
 
 actual val appBaseUrl: String
-    get() = _url ?: "http://localhost:8080"
+    get() = _url ?: "http://localhost:8080/api/v1"

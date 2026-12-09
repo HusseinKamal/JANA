@@ -16,7 +16,7 @@ data class RegisterRequestDto(
     val fullName: String,
     val password: String,
     val role: String = "STUDENT",
-    val teacherId: String,
+    val teacherId: String? = null,
 )
 
 /** OpenAPI `RefreshRequest`, also the body of logout. */
@@ -37,7 +37,7 @@ data class AuthResponseDto(
     val accessToken: String,
     val refreshToken: String,
     val user: UserSummaryDto,
-    val isNewUser: Boolean,
+    val isNewUser: Boolean = false,
 )
 
 /** OpenAPI `UserSummary`. */
@@ -48,7 +48,7 @@ data class UserSummaryDto(
     val fullName: String? = null,
     val avatarUrl: String? = null,
     val role: String,
-    val status: String,
-    val emailVerified: Boolean,
-    val profileComplete: Boolean,
+    val status: String = "ACTIVE",
+    val emailVerified: Boolean = false,
+    val profileComplete: Boolean = false,
 )

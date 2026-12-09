@@ -26,15 +26,30 @@ class AuthRepositoryImpl(
     private val sessionManager: SessionManager,
 ) : AuthRepository {
 
-    override suspend fun getTeacherBranding(teacherId: String): AuthResult<TeacherBranding> =
-        call(AuthCall.BRANDING) { brandingApi.getBranding(teacherId).toDomain() }
+    override suspend fun getTeacherBranding(teacherId: String): AuthResult<TeacherBranding> {
+        val trimmed = teacherId.trim()
+        return try {
+            val dto = brandingApi.getBranding(trimmed)
+            AuthResult.Success(dto.toDomain())
+        } catch (e: Throwable) {
+            val error = e.toAuthError(AuthCall.BRANDING)
+            AuthResult.Failure(error)
+        }
+    }
 
     override suspend fun login(
         email: String,
         password: String,
         teacher: TeacherBranding,
-    ): AuthResult<AuthSession> = call(AuthCall.LOGIN) {
-        startSession(authApi.login(LoginRequestDto(email = email, password = password)), teacher)
+    ): AuthResult<AuthSession> {
+        val request = LoginRequestDto(email = email.trim(), password = password)
+        return try {
+            val response = authApi.login(request)
+            AuthResult.Success(startSession(response, teacher))
+        } catch (e: Throwable) {
+            val error = e.toAuthError(AuthCall.LOGIN)
+            AuthResult.Failure(error)
+        }
     }
 
     override suspend fun register(
@@ -42,20 +57,28 @@ class AuthRepositoryImpl(
         email: String,
         password: String,
         teacher: TeacherBranding,
-    ): AuthResult<AuthSession> = call(AuthCall.REGISTER) {
+    ): AuthResult<AuthSession> {
+        val trimmedTeacherId = teacher.teacherId.trim()
+        val validTeacherId = trimmedTeacherId.takeIf { it.isNotBlank() && it.length == 36 && it.contains("-") }
         val request = RegisterRequestDto(
-            email = email,
-            fullName = fullName,
+            email = email.trim(),
+            fullName = fullName.trim(),
             password = password,
-            teacherId = teacher.teacherId,
+            role = "STUDENT",
+            teacherId = validTeacherId,
         )
-        startSession(authApi.register(request), teacher)
+        return try {
+            val response = authApi.register(request)
+            AuthResult.Success(startSession(response, teacher))
+        } catch (e: Throwable) {
+            val error = e.toAuthError(AuthCall.REGISTER)
+            AuthResult.Failure(error)
+        }
     }
 
     override suspend fun logout(): AuthResult<Unit> {
         val refreshToken = sessionManager.activeSession.value?.refreshToken
         if (refreshToken != null) {
-            // Best effort: the local session is cleared even if the server can't be reached.
             try {
                 authApi.logout(LogoutRequestDto(refreshToken))
             } catch (e: CancellationException) {

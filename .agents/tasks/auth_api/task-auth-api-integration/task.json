@@ -1,0 +1,7 @@
+{
+  "task_id": "task-auth-api-integration",
+  "task_description": "Connect the Jana Student app (KMP Compose) Login and Register to the real Spring Boot backend: teacherId (UUID) validated via GET /api/v1/branding/{id}, real login/register/refresh/logout, encrypted multi-account-ready session storage, Ktor bearer refresh with session-expired navigation, phone field removed, shared UI components, EN+AR strings. Authoritative spec: d:/AndroidApps/JANA/JANA/.agents/tasks/auth_api_task.md; full plan with design decisions: d:/AndroidApps/JANA/JANA/.agents/tasks/auth_api_plan.md.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}
