@@ -104,14 +104,14 @@
     <string name="error_email_required">البريد الإلكتروني مطلوب</string>
     <string name="error_email_invalid">يرجى إدخال بريد إلكتروني صحيح</string>
 
-    <!-- Auth – teacher ID, email and backend errors (login + register) -->
-    <string name="auth_teacher_id_label">معرّف المعلم</string>
-    <string name="auth_teacher_id_hint">الصق المعرّف الذي أرسله لك معلمك</string>
+    <!-- Auth – teacher code, email and backend errors (login + register) -->
+    <string name="auth_teacher_id_label">كود المعلم</string>
+    <string name="auth_teacher_id_hint">أدخل الكود الذي أرسله لك معلمك</string>
     <string name="auth_email_label">البريد الإلكتروني</string>
     <string name="auth_email_hint">student@example.com</string>
-    <string name="error_teacher_id_required">معرّف المعلم مطلوب</string>
-    <string name="error_teacher_id_invalid">أدخل معرّف معلم صحيحاً (بصيغة UUID)</string>
-    <string name="error_teacher_not_found">لم يتم العثور على منصة معلم بهذا المعرّف</string>
+    <string name="error_teacher_id_required">كود المعلم مطلوب</string>
+    <string name="error_teacher_id_invalid">أدخل كود معلم صحيحاً</string>
+    <string name="error_teacher_not_found">لم يتم العثور على منصة معلم بهذا الكود</string>
     <string name="error_password_required">كلمة المرور مطلوبة</string>
     <string name="auth_error_invalid_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
     <string name="auth_error_cannot_reach_server">تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.</string>
