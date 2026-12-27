@@ -15,7 +15,6 @@ import kotlinx.io.IOException
 enum class AuthCall { LOGIN, REGISTER, BRANDING, REFRESH, LOGOUT }
 
 private const val CODE_VALIDATION = "VALIDATION_ERROR"
-private const val CODE_INTERNAL = "INTERNAL_ERROR"
 
 /** Maps a failed backend call to a typed [AuthError]. Rethrows [CancellationException]. */
 suspend fun Throwable.toAuthError(call: AuthCall): AuthError = when (this) {
@@ -34,9 +33,11 @@ private suspend fun ResponseException.toAuthError(call: AuthCall): AuthError {
     val code = body?.code.orEmpty().uppercase()
     return when {
         call == AuthCall.BRANDING && (status == 404 || status == 400) -> AuthError.TeacherNotFound
-        // Backend bug: wrong credentials currently come back as 500 INTERNAL_ERROR, not 401.
-        call == AuthCall.LOGIN && (status == 401 || status == 403 || (status == 500 && code == CODE_INTERNAL)) ->
-            AuthError.InvalidCredentials
+        call == AuthCall.LOGIN && (status == 401 || status == 403) -> AuthError.InvalidCredentials
+        // Any 5xx (e.g. 500 INTERNAL_ERROR) is a server problem, on every endpoint. The backend
+        // currently answers wrong login credentials with 500 too; that is a backend bug and the
+        // student sees "server problem" until it returns 401.
+        status >= 500 -> AuthError.Server
         status == 400 && code == CODE_VALIDATION ->
             AuthError.Validation(field = fieldOf(body?.message), message = body?.message)
         status == 409 || "EXISTS" in code || "DUPLICATE" in code || "CONFLICT" in code ->

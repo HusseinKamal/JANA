@@ -53,7 +53,9 @@ android {
             // Emulator default (10.0.2.2 = host loopback). Override for a physical device:
             // ./gradlew :androidApp:assembleDebug -Pjana.baseUrl=http://<host-ip>:8080
             // or use `adb reverse tcp:8080 tcp:8080` with -Pjana.baseUrl=http://localhost:8080
-            val debugBaseUrl = (project.findProperty("jana.baseUrl") as String?) ?: "http://localhost:8080/api/v1"
+            // Server root only; endpoint paths already include /api/v1 (see AuthEndpoints).
+            // localhost on a device/emulator needs: adb reverse tcp:8080 tcp:8080
+            val debugBaseUrl = (project.findProperty("jana.baseUrl") as String?) ?: "http://localhost:8080"
             buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
         }
     }

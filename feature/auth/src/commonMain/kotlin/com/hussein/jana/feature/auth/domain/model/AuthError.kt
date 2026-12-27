@@ -11,5 +11,9 @@ sealed interface AuthError {
     data object TeacherNotFound : AuthError
     data object EmailAlreadyUsed : AuthError
     data object Network : AuthError
+
+    /** The backend failed (HTTP 5xx). Not the student's fault; shown as a server problem. */
+    data object Server : AuthError
+
     data object Unknown : AuthError
 }

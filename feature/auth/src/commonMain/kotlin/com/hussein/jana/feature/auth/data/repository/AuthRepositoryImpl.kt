@@ -42,7 +42,11 @@ class AuthRepositoryImpl(
         password: String,
         teacher: TeacherBranding,
     ): AuthResult<AuthSession> {
-        val request = LoginRequestDto(email = email.trim(), password = password)
+        val request = LoginRequestDto(
+            email = email.trim(),
+            password = password,
+            teacherId = teacher.teacherId.trim(),
+        )
         return try {
             val response = authApi.login(request)
             AuthResult.Success(startSession(response, teacher))

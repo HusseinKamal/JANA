@@ -64,6 +64,7 @@ internal fun AuthError.toGeneralUiError(): AuthUiError = when (this) {
     AuthError.EmailAlreadyUsed -> AuthUiError.EMAIL_ALREADY_USED
     AuthError.TeacherNotFound -> AuthUiError.TEACHER_NOT_FOUND
     AuthError.Network -> AuthUiError.CANNOT_REACH_SERVER
+    AuthError.Server -> AuthUiError.SERVER_ERROR
     AuthError.Unknown -> AuthUiError.SERVER_ERROR
     is AuthError.Validation -> AuthUiError.VALIDATION
 }

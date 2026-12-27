@@ -2,11 +2,17 @@ package com.hussein.jana.feature.auth.data.remote.dto
 
 import kotlinx.serialization.Serializable
 
-/** OpenAPI `LoginRequest`. */
+/**
+ * OpenAPI `LoginRequest` plus [teacherId], so a student signs in to one specific teacher
+ * platform. The current backend schema has only email + password and ignores unknown JSON
+ * fields; it must start enforcing teacherId (reject a student who doesn't belong to that
+ * teacher) for platform-scoped login to be guaranteed server-side.
+ */
 @Serializable
 data class LoginRequestDto(
     val email: String,
     val password: String,
+    val teacherId: String? = null,
 )
 
 /** OpenAPI `RegisterRequest`. The app only registers students. */

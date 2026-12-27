@@ -18,6 +18,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.request
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
@@ -41,8 +42,14 @@ fun createHttpClient(tokenStore: BearerTokenStore): HttpClient = HttpClient(prov
         })
     }
 
-    install(Logging) {
-        level = LogLevel.INFO
+    // Full request/response logging (method, URL, headers, body, status) for every API call.
+    // Enabled only for local/dev backends (plain http://); release builds use https and log nothing.
+    if (ApiConfig.isHttpLoggingEnabled) {
+        install(Logging) {
+            level = LogLevel.ALL
+            logger = JanaHttpLogger
+            sanitizeHeader { header -> header == HttpHeaders.Authorization }
+        }
     }
 
     install(HttpTimeout) {
