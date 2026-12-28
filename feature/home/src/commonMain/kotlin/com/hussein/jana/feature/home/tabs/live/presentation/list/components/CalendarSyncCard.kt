@@ -77,8 +77,7 @@ fun CalendarSyncCard(
 
             if (isSynced) {
                 OutlinedButton(
-                    onClick = { },
-                    enabled = false,
+                    onClick = onSyncClick,
                     shape = RoundedCornerShape(10.dp),
                 ) {
                     Icon(imageVector = Icons.Default.Check, contentDescription = null)
