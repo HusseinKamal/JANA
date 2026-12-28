@@ -337,7 +337,13 @@
     <string name="live_refresh">تحديث</string>
     <string name="live_error_retry">حدث خطأ — اضغط للمحاولة مجدداً</string>
     <string name="lesson_exam_view">عرض الاختبار</string>
-    <string name="live_sync_success">تمت مزامنة %1$d حصة.</string>
+    <string name="live_sync_success">تمت إضافة %1$d حصة إلى التقويم</string>
+    <string name="live_sync_success_with_skipped">تمت إضافة %1$d حصة، و%2$d موجودة مسبقاً في التقويم</string>
+    <string name="live_sync_already_added">موجودة مسبقاً في التقويم</string>
+    <string name="live_sync_opened_in_calendar">تم الفتح في تطبيق التقويم</string>
+    <string name="live_sync_saved_to_file">تم حفظ ملف التقويم في %1$s</string>
+    <string name="live_sync_permission_denied">اسمح بالوصول إلى التقويم من الإعدادات لإضافة الحصص</string>
+    <string name="live_sync_unavailable">لا يتوفر تقويم على هذا الجهاز</string>
 
     <!-- Live Lessons – inner tab labels -->
     <string name="live_tab_upcoming">قادم</string>

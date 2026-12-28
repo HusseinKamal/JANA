@@ -1,6 +1,7 @@
 package com.hussein.jana.feature.home.tabs.live
 
 import androidx.paging.PagingData
+import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonExam
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
@@ -70,8 +71,8 @@ class LiveLessonsViewModelTest {
             Result.success(emptyList())
         override suspend fun getLessonExams(lessonId: String): Result<List<LessonExam>> =
             Result.success(emptyList())
-        override suspend fun syncCalendar(lessons: List<LiveLesson>): Result<Boolean> =
-            Result.success(true)
+        override suspend fun syncCalendar(lessons: List<LiveLesson>): Result<CalendarSyncOutcome> =
+            Result.success(CalendarSyncOutcome.Synced(added = 1, skipped = 0))
     }
 
     @BeforeTest

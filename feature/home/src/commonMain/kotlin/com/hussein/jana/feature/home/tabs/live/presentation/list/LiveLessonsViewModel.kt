@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
+import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
@@ -36,6 +37,9 @@ class LiveLessonsViewModel(
 
     val previousPaging: Flow<PagingData<LiveLesson>> =
         getPreviousLiveLessons().cachedIn(viewModelScope)
+
+    /** Ignores taps on Sync while a sync (including a permission prompt) is running. */
+    private var syncing = false
 
     override fun onIntent(intent: LiveLessonsIntent) = when (intent) {
         is LiveLessonsIntent.TabSelected -> setState { copy(selectedTab = intent.tab) }
@@ -85,14 +89,30 @@ class LiveLessonsViewModel(
     private fun handleSyncCalendar() {
         val lessons = currentState().calendarLessons
         if (lessons.isEmpty()) return
+        if (syncing) return
+        syncing = true
         viewModelScope.launch {
-            val result = syncCalendar(lessons)
-            if (result.isSuccess && result.getOrDefault(false)) {
-                setState { copy(isCalendarSynced = true) }
-                sendEffect(LiveLessonsEffect.SyncCalendarSuccess(lessons.size))
-            } else {
-                sendEffect(LiveLessonsEffect.ShowCalendarSyncFailed)
+            val outcome = syncCalendar(lessons).getOrNull()
+            when (outcome) {
+                is CalendarSyncOutcome.Synced -> {
+                    setState { copy(isCalendarSynced = true) }
+                    sendEffect(
+                        LiveLessonsEffect.CalendarSynced(
+                            added = outcome.added,
+                            skipped = outcome.skipped,
+                            savedPath = outcome.savedPath,
+                            openedExternally = outcome.openedExternally,
+                        ),
+                    )
+                }
+                CalendarSyncOutcome.PermissionDenied ->
+                    sendEffect(LiveLessonsEffect.ShowCalendarPermissionDenied)
+                CalendarSyncOutcome.Unavailable ->
+                    sendEffect(LiveLessonsEffect.ShowCalendarUnavailable)
+                is CalendarSyncOutcome.Failed, null ->
+                    sendEffect(LiveLessonsEffect.ShowCalendarSyncFailed)
             }
+            syncing = false
         }
     }
 }

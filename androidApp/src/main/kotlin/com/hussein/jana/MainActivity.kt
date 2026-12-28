@@ -11,6 +11,7 @@ import com.hussein.jana.core.common.initAppVersion
 import com.hussein.jana.core.database.initDatabaseContext
 import com.hussein.jana.core.datastore.initDataStoreContext
 import com.hussein.jana.core.datastore.initSecureStorageContext
+import com.hussein.jana.core.designsystem.CalendarPermissionRequester
 import com.hussein.jana.core.designsystem.initAppContext
 import com.hussein.jana.di.initKoin
 import org.koin.android.ext.koin.androidContext
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        CalendarPermissionRequester.attach(this)
         enableEdgeToEdge()
         setContent {
             App()

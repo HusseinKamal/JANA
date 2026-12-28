@@ -1,6 +1,7 @@
 package com.hussein.jana.feature.home.tabs.live.domain.repository
 
 import androidx.paging.PagingData
+import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonExam
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
@@ -24,5 +25,5 @@ interface LiveLessonRepository {
     suspend fun getZoomJoinInfo(lessonId: String): Result<ZoomJoinInfo>
     suspend fun getLessonFiles(lessonId: String): Result<List<LessonFile>>
     suspend fun getLessonExams(lessonId: String): Result<List<LessonExam>>
-    suspend fun syncCalendar(lessons: List<LiveLesson>): Result<Boolean>
+    suspend fun syncCalendar(lessons: List<LiveLesson>): Result<CalendarSyncOutcome>
 }

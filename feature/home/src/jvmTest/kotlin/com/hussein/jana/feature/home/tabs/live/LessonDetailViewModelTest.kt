@@ -5,6 +5,7 @@ import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.ZoomJoinInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonExam
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFileType
@@ -71,7 +72,8 @@ class LessonDetailViewModelTest {
         override suspend fun getLessonDetails(lessonId: String) = Result.success(fakeLesson)
         override suspend fun getLessonFiles(lessonId: String) = Result.success(listOf(fakeFile))
         override suspend fun getLessonExams(lessonId: String) = Result.success(listOf(fakeExam))
-        override suspend fun syncCalendar(lessons: List<LiveLesson>) = Result.success(true)
+        override suspend fun syncCalendar(lessons: List<LiveLesson>) =
+            Result.success<CalendarSyncOutcome>(CalendarSyncOutcome.Synced(added = 1, skipped = 0))
     }
 
     @BeforeTest

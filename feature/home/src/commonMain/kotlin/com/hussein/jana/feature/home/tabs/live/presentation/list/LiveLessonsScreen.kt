@@ -34,7 +34,13 @@ import com.hussein.jana.core.designsystem.live_no_next
 import com.hussein.jana.core.designsystem.live_no_previous
 import com.hussein.jana.core.designsystem.live_no_upcoming
 import com.hussein.jana.core.designsystem.live_previous_title
+import com.hussein.jana.core.designsystem.live_sync_already_added
+import com.hussein.jana.core.designsystem.live_sync_opened_in_calendar
+import com.hussein.jana.core.designsystem.live_sync_permission_denied
+import com.hussein.jana.core.designsystem.live_sync_saved_to_file
 import com.hussein.jana.core.designsystem.live_sync_success
+import com.hussein.jana.core.designsystem.live_sync_success_with_skipped
+import com.hussein.jana.core.designsystem.live_sync_unavailable
 import com.hussein.jana.core.designsystem.live_tab_next
 import com.hussein.jana.core.designsystem.live_tab_previous
 import com.hussein.jana.core.designsystem.live_tab_upcoming
@@ -88,10 +94,24 @@ fun LiveLessonsScreen(
                     }
                 is LiveLessonsEffect.NavigateToDetail ->
                     navigator.navigate(HomeRoute.LessonDetail(effect.lessonId))
-                is LiveLessonsEffect.SyncCalendarSuccess -> {
-                    val template = getString(Res.string.live_sync_success)
-                    snackbarHostState.showSnackbar(template.replace("%1\$d", effect.count.toString()))
-                }
+                is LiveLessonsEffect.CalendarSynced -> snackbarHostState.showSnackbar(
+                    when {
+                        effect.savedPath != null ->
+                            getString(Res.string.live_sync_saved_to_file, effect.savedPath)
+                        effect.openedExternally -> getString(Res.string.live_sync_opened_in_calendar)
+                        effect.added == 0 -> getString(Res.string.live_sync_already_added)
+                        effect.skipped > 0 -> getString(
+                            Res.string.live_sync_success_with_skipped,
+                            effect.added,
+                            effect.skipped,
+                        )
+                        else -> getString(Res.string.live_sync_success, effect.added)
+                    },
+                )
+                LiveLessonsEffect.ShowCalendarPermissionDenied ->
+                    snackbarHostState.showSnackbar(getString(Res.string.live_sync_permission_denied))
+                LiveLessonsEffect.ShowCalendarUnavailable ->
+                    snackbarHostState.showSnackbar(getString(Res.string.live_sync_unavailable))
                 is LiveLessonsEffect.ShowZoomError ->
                     snackbarHostState.showSnackbar(
                         getString(liveErrorRes(effect.error, forZoomJoin = true)),

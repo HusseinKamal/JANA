@@ -4,16 +4,19 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
-import com.hussein.jana.core.designsystem.syncCalendar
+import com.hussein.jana.core.designsystem.syncCalendarEvents
 import com.hussein.jana.feature.home.activeteacher.domain.repository.ActiveTeacherRepository
 import com.hussein.jana.feature.home.tabs.live.data.mapper.BOOKING_ATTENDED
 import com.hussein.jana.feature.home.tabs.live.data.mapper.BOOKING_CANCELLED
 import com.hussein.jana.feature.home.tabs.live.data.mapper.liveCatching
 import com.hussein.jana.feature.home.tabs.live.data.mapper.nowEpochMs
+import com.hussein.jana.feature.home.tabs.live.data.mapper.toCalendarEvent
 import com.hussein.jana.feature.home.tabs.live.data.mapper.toDomain
 import com.hussein.jana.feature.home.tabs.live.data.mapper.toLessonExams
+import com.hussein.jana.feature.home.tabs.live.data.mapper.toOutcome
 import com.hussein.jana.feature.home.tabs.live.data.paging.BookingPagingSource
 import com.hussein.jana.feature.home.tabs.live.data.remote.LiveLessonApi
+import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonExam
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
@@ -21,6 +24,7 @@ import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.model.ZoomJoinInfo
 import com.hussein.jana.feature.home.tabs.live.domain.repository.LiveLessonRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
 class LiveLessonRepositoryImpl(
@@ -112,12 +116,13 @@ class LiveLessonRepositoryImpl(
         return liveCatching { api.getTeacherExams(teacherId).toLessonExams(lessonId) }
     }
 
-    override suspend fun syncCalendar(lessons: List<LiveLesson>): Result<Boolean> =
-        runCatching {
-            syncCalendar(
-                titles = lessons.map { it.title },
-                startEpochMs = lessons.map { it.startEpochMs },
-            )
+    override suspend fun syncCalendar(lessons: List<LiveLesson>): Result<CalendarSyncOutcome> =
+        try {
+            Result.success(syncCalendarEvents(lessons.map { it.toCalendarEvent() }).toOutcome())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         }
 
 }

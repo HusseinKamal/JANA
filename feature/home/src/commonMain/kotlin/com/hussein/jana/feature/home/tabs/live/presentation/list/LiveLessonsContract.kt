@@ -40,7 +40,14 @@ sealed interface LiveLessonsIntent : MviIntent {
 sealed interface LiveLessonsEffect : MviEffect {
     data class OpenZoomMeeting(val meetingNumber: Long, val joinUrl: String) : LiveLessonsEffect
     data class NavigateToDetail(val lessonId: String) : LiveLessonsEffect
-    data class SyncCalendarSuccess(val count: Int) : LiveLessonsEffect
+    data class CalendarSynced(
+        val added: Int,
+        val skipped: Int,
+        val savedPath: String?,
+        val openedExternally: Boolean,
+    ) : LiveLessonsEffect
+    data object ShowCalendarPermissionDenied : LiveLessonsEffect
+    data object ShowCalendarUnavailable : LiveLessonsEffect
     /** The Screen maps the typed error to a string resource. */
     data class ShowZoomError(val error: LiveError) : LiveLessonsEffect
     /** Emitted when the calendar sync operation fails. */

@@ -337,7 +337,13 @@
     <string name="live_refresh">Refresh</string>
     <string name="live_error_retry">Something went wrong — tap to retry</string>
     <string name="lesson_exam_view">View Exam</string>
-    <string name="live_sync_success">%1$d lesson(s) synced successfully.</string>
+    <string name="live_sync_success">%1$d lessons added to your calendar</string>
+    <string name="live_sync_success_with_skipped">%1$d lessons added, %2$d already in your calendar</string>
+    <string name="live_sync_already_added">Already in your calendar</string>
+    <string name="live_sync_opened_in_calendar">Opened in your calendar app</string>
+    <string name="live_sync_saved_to_file">Calendar file saved to %1$s</string>
+    <string name="live_sync_permission_denied">Allow calendar access in Settings to add lessons</string>
+    <string name="live_sync_unavailable">No calendar is available on this device</string>
 
     <!-- Live Lessons – inner tab labels -->
     <string name="live_tab_upcoming">Upcoming</string>

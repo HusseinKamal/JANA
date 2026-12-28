@@ -22,11 +22,15 @@ fun openNativeCalendar() = openUrl(nativeCalendarUrl)
 internal expect val nativeCalendarUrl: String
 
 /**
- * Syncs a list of lessons into the device/desktop calendar.
- * [titles] and [startEpochMs] are parallel lists (same index = same lesson).
- * Returns true if at least one lesson was successfully submitted to the platform calendar.
+ * Adds [events] to the device calendar.
+ *  - Android: inserts directly (asks for calendar permission first); events already present
+ *    are skipped. Without permission or a writable calendar the system editor opens for the
+ *    soonest event and [CalendarSyncResult.PermissionDenied] / [CalendarSyncResult.Unavailable]
+ *    is returned.
+ *  - iOS: EventKit, same duplicate rule.
+ *  - Desktop: writes an .ics file and opens it, or saves it to Downloads.
  */
-expect fun syncCalendar(titles: List<String>, startEpochMs: List<Long>): Boolean
+expect suspend fun syncCalendarEvents(events: List<CalendarEvent>): CalendarSyncResult
 
 /**
  * Previews a file at [url] with the given [mimeType] using the platform's
