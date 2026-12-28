@@ -112,6 +112,7 @@
     <string name="error_teacher_id_required">كود المعلم مطلوب</string>
     <string name="error_teacher_id_invalid">أدخل كود معلم صحيحاً</string>
     <string name="error_teacher_not_found">لم يتم العثور على منصة معلم بهذا الكود</string>
+    <string name="auth_error_teacher_not_approved">منصة هذا المعلم غير مفتوحة للطلاب بعد. يرجى المحاولة لاحقاً.</string>
     <string name="error_password_required">كلمة المرور مطلوبة</string>
     <string name="auth_error_invalid_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
     <string name="auth_error_cannot_reach_server">تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.</string>

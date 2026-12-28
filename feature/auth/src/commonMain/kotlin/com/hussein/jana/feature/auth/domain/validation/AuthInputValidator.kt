@@ -9,7 +9,14 @@ object AuthInputValidator {
         Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
     private val emailRegex = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
+    /** A teacher code is exactly 4 characters with no whitespace (backend: "4-character teacher code"). */
+    private val teacherCodeRegex = Regex("^\\S{4}$")
+
     fun isValidUuid(value: String): Boolean = uuidRegex.matches(value)
+
+    /** The backend accepts a teacher UUID or the teacher's 4-character code. */
+    fun isValidTeacherCode(value: String): Boolean =
+        teacherCodeRegex.matches(value) || isValidUuid(value)
 
     fun isValidEmail(value: String): Boolean = emailRegex.matches(value)
 }

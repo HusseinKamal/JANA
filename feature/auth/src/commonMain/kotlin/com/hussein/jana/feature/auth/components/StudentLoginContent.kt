@@ -104,7 +104,7 @@ fun StudentLoginContent(
         )
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Teacher ID — the UUID each student receives from their teacher before signing in
+        // Teacher Code — the 4-character code each student receives from their teacher
         JanaTextField(
             value = state.teacherId,
             onValueChange = { onIntent(LoginIntent.TeacherIdChanged(it)) },

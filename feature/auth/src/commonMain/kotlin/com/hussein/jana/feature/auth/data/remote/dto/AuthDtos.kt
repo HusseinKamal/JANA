@@ -3,16 +3,18 @@ package com.hussein.jana.feature.auth.data.remote.dto
 import kotlinx.serialization.Serializable
 
 /**
- * OpenAPI `LoginRequest` plus [teacherId], so a student signs in to one specific teacher
- * platform. The current backend schema has only email + password and ignores unknown JSON
- * fields; it must start enforcing teacherId (reject a student who doesn't belong to that
- * teacher) for platform-scoped login to be guaranteed server-side.
+ * Login body: `email`, `password` and the student's [teacherCode] (the 4-character teacher
+ * code), e.g. `{"email":"…","password":"…","teacherCode":"QSBT"}`.
+ *
+ * Swagger's `LoginRequest` still lists only email + password; the backend accepts the extra
+ * `teacherCode` field (verified). Note: logging in twice with the same account inside one
+ * second makes the backend answer 500 (duplicate token); that is a backend bug, not a bad body.
  */
 @Serializable
 data class LoginRequestDto(
     val email: String,
     val password: String,
-    val teacherId: String? = null,
+    val teacherCode: String? = null,
 )
 
 /** OpenAPI `RegisterRequest`. The app only registers students. */

@@ -2,6 +2,8 @@ package com.hussein.jana.feature.auth.data.repository
 
 import com.hussein.jana.core.session.SessionManager
 import com.hussein.jana.feature.auth.data.mapper.AuthCall
+import com.hussein.jana.feature.auth.data.mapper.isBrandingNotConfigured
+import com.hussein.jana.feature.auth.domain.validation.AuthInputValidator
 import com.hussein.jana.feature.auth.data.mapper.toAuthError
 import com.hussein.jana.feature.auth.data.mapper.toAuthSession
 import com.hussein.jana.feature.auth.data.mapper.toDomain
@@ -32,6 +34,11 @@ class AuthRepositoryImpl(
             val dto = brandingApi.getBranding(trimmed)
             AuthResult.Success(dto.toDomain())
         } catch (e: Throwable) {
+            // The teacher exists but has not set up branding yet: not an error for the student.
+            // Continue without branding; login/register send the code the student typed.
+            if (e.isBrandingNotConfigured()) {
+                return AuthResult.Success(brandinglessTeacher(trimmed))
+            }
             val error = e.toAuthError(AuthCall.BRANDING)
             AuthResult.Failure(error)
         }
@@ -45,7 +52,9 @@ class AuthRepositoryImpl(
         val request = LoginRequestDto(
             email = email.trim(),
             password = password,
-            teacherId = teacher.teacherId.trim(),
+            // The short code the student typed, or the one branding returned.
+            teacherCode = teacher.teacherCode
+                ?: teacher.teacherId.trim().takeIf { !AuthInputValidator.isValidUuid(it) },
         )
         return try {
             val response = authApi.login(request)
@@ -62,14 +71,13 @@ class AuthRepositoryImpl(
         password: String,
         teacher: TeacherBranding,
     ): AuthResult<AuthSession> {
-        val trimmedTeacherId = teacher.teacherId.trim()
-        val validTeacherId = trimmedTeacherId.takeIf { it.isNotBlank() && it.length == 36 && it.contains("-") }
+        // The backend accepts a UUID or a 4-character code; send the UUID that branding resolved.
         val request = RegisterRequestDto(
             email = email.trim(),
             fullName = fullName.trim(),
             password = password,
             role = "STUDENT",
-            teacherId = validTeacherId,
+            teacherId = teacher.teacherId.trim().takeIf { it.isNotEmpty() },
         )
         return try {
             val response = authApi.register(request)
@@ -107,9 +115,23 @@ class AuthRepositoryImpl(
 
     override suspend fun lastTeacherId(): String? = sessionManager.lastTeacherId()
 
+    /** A teacher known only by what the student typed (a 4-character code or a UUID). */
+    private fun brandinglessTeacher(codeOrId: String) = TeacherBranding(
+        id = "",
+        teacherId = codeOrId,
+        displayName = null,
+        tagline = null,
+        logoUrl = null,
+        bannerUrl = null,
+        primaryColor = null,
+        secondaryColor = null,
+        teacherCode = codeOrId.takeIf { !AuthInputValidator.isValidUuid(it) },
+    )
+
     private suspend fun startSession(response: AuthResponseDto, teacher: TeacherBranding): AuthSession {
         sessionManager.saveSession(response.toSessionAccount(teacher))
-        sessionManager.setLastTeacherId(teacher.teacherId)
+        // Pre-fill the Teacher Code field with the short code the student knows, not the UUID.
+        sessionManager.setLastTeacherId(teacher.teacherCode ?: teacher.teacherId)
         authApi.clearCachedTokens()
         return response.toAuthSession(teacher)
     }

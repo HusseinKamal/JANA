@@ -112,6 +112,7 @@
     <string name="error_teacher_id_required">Teacher code is required</string>
     <string name="error_teacher_id_invalid">Enter a valid teacher code</string>
     <string name="error_teacher_not_found">No teacher platform was found for this code</string>
+    <string name="auth_error_teacher_not_approved">This teacher\'s platform is not open for students yet. Please try again later.</string>
     <string name="error_password_required">Password is required</string>
     <string name="auth_error_invalid_credentials">Invalid email or password</string>
     <string name="auth_error_cannot_reach_server">Cannot reach the server. Check your connection and try again.</string>

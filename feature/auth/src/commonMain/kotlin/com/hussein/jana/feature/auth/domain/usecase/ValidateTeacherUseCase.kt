@@ -8,13 +8,13 @@ import com.hussein.jana.feature.auth.domain.repository.AuthRepository
 import com.hussein.jana.feature.auth.domain.validation.AuthInputValidator
 
 /**
- * Confirms a teacher ID points at a real teacher platform. Non-UUID input is rejected locally
- * because the backend answers it with a 500.
+ * Confirms a teacher code (4 characters) or teacher UUID points at a real teacher platform, and
+ * resolves it to the teacher's UUID and branding. Malformed input is rejected locally.
  */
 class ValidateTeacherUseCase(private val repository: AuthRepository) {
-    suspend operator fun invoke(teacherId: String): AuthResult<TeacherBranding> {
-        val id = teacherId.trim()
-        if (!AuthInputValidator.isValidUuid(id)) {
+    suspend operator fun invoke(teacherCodeOrId: String): AuthResult<TeacherBranding> {
+        val id = teacherCodeOrId.trim()
+        if (!AuthInputValidator.isValidTeacherCode(id)) {
             return AuthResult.Failure(AuthError.Validation(AuthField.TEACHER_ID, null))
         }
         return repository.getTeacherBranding(id)

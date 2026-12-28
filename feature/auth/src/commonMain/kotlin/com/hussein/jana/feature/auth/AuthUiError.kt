@@ -6,6 +6,7 @@ import com.hussein.jana.core.designsystem.auth_error_cannot_reach_server
 import com.hussein.jana.core.designsystem.auth_error_email_already_used
 import com.hussein.jana.core.designsystem.auth_error_invalid_credentials
 import com.hussein.jana.core.designsystem.auth_error_server
+import com.hussein.jana.core.designsystem.auth_error_teacher_not_approved
 import com.hussein.jana.core.designsystem.auth_error_validation
 import com.hussein.jana.core.designsystem.auth_facebook_coming_soon
 import com.hussein.jana.core.designsystem.auth_google_coming_soon
@@ -30,6 +31,7 @@ enum class AuthUiError(internal val resource: StringResource) {
     TEACHER_ID_REQUIRED(Res.string.error_teacher_id_required),
     TEACHER_ID_INVALID(Res.string.error_teacher_id_invalid),
     TEACHER_NOT_FOUND(Res.string.error_teacher_not_found),
+    TEACHER_NOT_APPROVED(Res.string.auth_error_teacher_not_approved),
     EMAIL_REQUIRED(Res.string.error_email_required),
     EMAIL_INVALID(Res.string.error_email_invalid),
     PASSWORD_REQUIRED(Res.string.error_password_required),
@@ -63,6 +65,7 @@ internal fun AuthError.toGeneralUiError(): AuthUiError = when (this) {
     AuthError.InvalidCredentials -> AuthUiError.INVALID_CREDENTIALS
     AuthError.EmailAlreadyUsed -> AuthUiError.EMAIL_ALREADY_USED
     AuthError.TeacherNotFound -> AuthUiError.TEACHER_NOT_FOUND
+    AuthError.TeacherNotApproved -> AuthUiError.TEACHER_NOT_APPROVED
     AuthError.Network -> AuthUiError.CANNOT_REACH_SERVER
     AuthError.Server -> AuthUiError.SERVER_ERROR
     AuthError.Unknown -> AuthUiError.SERVER_ERROR

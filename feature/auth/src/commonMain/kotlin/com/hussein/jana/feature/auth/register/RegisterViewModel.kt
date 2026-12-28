@@ -87,7 +87,7 @@ class RegisterViewModel(
 
         val teacherIdError = when {
             teacherId.isEmpty()                        -> AuthUiError.TEACHER_ID_REQUIRED
-            !AuthInputValidator.isValidUuid(teacherId) -> AuthUiError.TEACHER_ID_INVALID
+            !AuthInputValidator.isValidTeacherCode(teacherId) -> AuthUiError.TEACHER_ID_INVALID
             else                                       -> null
         }
 
@@ -147,6 +147,7 @@ class RegisterViewModel(
     private fun showError(error: AuthError) = setState {
         when (error) {
             AuthError.TeacherNotFound -> copy(teacherIdError = AuthUiError.TEACHER_NOT_FOUND)
+            AuthError.TeacherNotApproved -> copy(teacherIdError = AuthUiError.TEACHER_NOT_APPROVED)
             is AuthError.Validation -> when (error.field) {
                 AuthField.TEACHER_ID -> copy(teacherIdError = AuthUiError.TEACHER_ID_INVALID)
                 AuthField.EMAIL      -> copy(emailError = AuthUiError.EMAIL_INVALID)

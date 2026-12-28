@@ -9,6 +9,9 @@ sealed interface AuthError {
     data class Validation(val field: AuthField?, val message: String?) : AuthError
 
     data object TeacherNotFound : AuthError
+
+    /** The teacher exists but an admin has not approved their platform yet. */
+    data object TeacherNotApproved : AuthError
     data object EmailAlreadyUsed : AuthError
     data object Network : AuthError
 

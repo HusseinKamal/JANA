@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonElement
 data class BrandingDto(
     val id: String,
     val teacherId: String,
+    val teacherCode: String? = null,
     val displayName: String? = null,
     val tagline: String? = null,
     val logoUrl: String? = null,

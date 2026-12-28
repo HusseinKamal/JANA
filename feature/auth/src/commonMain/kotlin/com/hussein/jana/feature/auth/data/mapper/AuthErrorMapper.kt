@@ -31,9 +31,14 @@ private suspend fun ResponseException.toAuthError(call: AuthCall): AuthError {
     val status = response.status.value
     val body = runCatching { response.body<ApiErrorDto>() }.getOrNull()
     val code = body?.code.orEmpty().uppercase()
+    val message = body?.message.orEmpty().lowercase()
     return when {
         call == AuthCall.BRANDING && (status == 404 || status == 400) -> AuthError.TeacherNotFound
         call == AuthCall.LOGIN && (status == 401 || status == 403) -> AuthError.InvalidCredentials
+        // Register/login with an unknown teacher code: 404 "Teacher not found".
+        (call == AuthCall.REGISTER || call == AuthCall.LOGIN) && status == 404 -> AuthError.TeacherNotFound
+        // Register under a teacher an admin has not approved yet: 400 "... is not approved".
+        status == 400 && "not approved" in message -> AuthError.TeacherNotApproved
         // Any 5xx (e.g. 500 INTERNAL_ERROR) is a server problem, on every endpoint. The backend
         // currently answers wrong login credentials with 500 too; that is a backend bug and the
         // student sees "server problem" until it returns 401.
@@ -44,6 +49,16 @@ private suspend fun ResponseException.toAuthError(call: AuthCall): AuthError {
             AuthError.EmailAlreadyUsed
         else -> AuthError.Unknown
     }
+}
+
+/**
+ * True for `404 "Branding not configured for this teacher"`: the teacher exists but has no
+ * branding yet. An unknown teacher code answers `404 "Teacher not found"` instead.
+ */
+suspend fun Throwable.isBrandingNotConfigured(): Boolean {
+    if (this !is ResponseException || response.status.value != 404) return false
+    val message = runCatching { response.body<ApiErrorDto>() }.getOrNull()?.message.orEmpty()
+    return "not configured" in message.lowercase()
 }
 
 /** Validation messages look like `email: must be a well-formed email address; password: ...`. */

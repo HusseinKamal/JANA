@@ -20,6 +20,7 @@ fun BrandingDto.toDomain(): TeacherBranding = TeacherBranding(
     bannerUrl = bannerUrl,
     primaryColor = primaryColor,
     secondaryColor = secondaryColor,
+    teacherCode = teacherCode,
 )
 
 fun UserSummaryDto.toDomain(): AuthUser = AuthUser(

@@ -101,6 +101,9 @@ fun createHttpClient(tokenStore: BearerTokenStore): HttpClient = HttpClient(prov
     defaultRequest {
         url(ApiConfig.BASE_URL)
     }
+}.also { client ->
+    // Full copy-pasteable curl per request (dev backends only).
+    if (ApiConfig.isHttpLoggingEnabled) client.installCurlLogging(tokenStore)
 }
 
 /**

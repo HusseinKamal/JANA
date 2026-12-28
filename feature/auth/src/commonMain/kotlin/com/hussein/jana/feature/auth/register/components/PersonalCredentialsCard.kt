@@ -75,7 +75,7 @@ fun PersonalCredentialsCard(
             }
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ── Teacher ID (UUID shared by the teacher) ───────────────────────
+            // ── Teacher Code (4 characters shared by the teacher) ─────────────
             JanaTextField(
                 value = state.teacherId,
                 onValueChange = { onIntent(RegisterIntent.TeacherIdChanged(it)) },
