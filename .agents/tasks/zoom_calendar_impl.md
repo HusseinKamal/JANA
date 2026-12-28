@@ -81,3 +81,9 @@ Emulator observations (Android, `com.hussein.jana`, permissions granted via `pm 
 - Compile and test the iOS actuals on a Mac; consider iOS localization for the calendar usage strings.
 - Optional "Open settings" action on the permission-denied snackbar.
 - Desktop: detect an unregistered `zoommtg://` handler so the https fallback triggers on Windows.
+
+## Review iteration 2
+- Fixed review finding 1: added @OptIn(ExperimentalForeignApi::class) to iOS requestCalendarAccess (still UNVERIFIED, not compiled on Windows).
+- `.\gradlew.bat --offline :core:designsystem:compileKotlinJvm :core:designsystem:compileKotlinIosSimulatorArm64` -> BUILD SUCCESSFUL; iOS task SKIPPED on Windows.
+- Findings 2 and 3 are non-blocking and unchanged (accepted limitation, disclosed above).
+- Cross-part integration check: Zoom (ZoomLinks/tryOpenUrl) and calendar (syncCalendarEvents) are separate code paths; the same final-run compile of JVM passed, nothing else touched.

@@ -94,6 +94,7 @@ actual suspend fun syncCalendarEvents(events: List<CalendarEvent>): CalendarSync
 }
 
 /** iOS 17 replaced requestAccessToEntityType with requestFullAccessToEvents. */
+@OptIn(ExperimentalForeignApi::class)
 @Suppress("DEPRECATION")
 private suspend fun requestCalendarAccess(store: EKEventStore): Boolean =
     suspendCancellableCoroutine { continuation ->
