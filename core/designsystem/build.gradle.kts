@@ -34,6 +34,8 @@ kotlin {
             api(libs.compose.material.icons.extended)
             api(libs.coil.compose)
             api(libs.coil.network)
+            api(libs.androidx.paging.common)
+            implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             api(libs.compose.uiToolingPreview)

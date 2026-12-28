@@ -565,4 +565,11 @@
     <!-- App Settings -->
     <string name="settings_title">إعدادات التطبيق</string>
     <string name="settings_notifications">إشعارات التطبيق</string>
+    <!-- Paging / live lesson errors -->
+    <string name="paging_footer_error">تعذّر تحميل المزيد</string>
+    <string name="live_error_zoom_forbidden">أنت غير مسجّل في هذا الدرس</string>
+    <string name="live_error_zoom_not_found">رابط Zoom غير متاح بعد</string>
+    <string name="live_error_server">مشكلة في الخادم</string>
+    <string name="live_error_network">تعذّر الاتصال بالخادم</string>
+    <string name="live_error_unknown">حدث خطأ ما</string>
 </resources>

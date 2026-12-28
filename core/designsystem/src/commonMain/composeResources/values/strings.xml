@@ -565,4 +565,11 @@
     <!-- App Settings -->
     <string name="settings_title">App Settings</string>
     <string name="settings_notifications">Push Notifications</string>
+    <!-- Paging / live lesson errors -->
+    <string name="paging_footer_error">Couldn\'t load more</string>
+    <string name="live_error_zoom_forbidden">You are not booked on this lesson</string>
+    <string name="live_error_zoom_not_found">Zoom link isn\'t available yet</string>
+    <string name="live_error_server">Server problem</string>
+    <string name="live_error_network">Can\'t reach server</string>
+    <string name="live_error_unknown">Something went wrong</string>
 </resources>
