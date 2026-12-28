@@ -3,9 +3,6 @@ package com.hussein.jana.feature.home
 import com.hussein.jana.feature.home.activeteacher.domain.model.ActiveTeacher
 import com.hussein.jana.feature.home.activeteacher.domain.repository.ActiveTeacherRepository
 import com.hussein.jana.feature.home.activeteacher.domain.usecase.GetActiveTeacherUseCase
-import com.hussein.jana.feature.home.credits.domain.model.StudentCredits
-import com.hussein.jana.feature.home.credits.domain.repository.CreditsRepository
-import com.hussein.jana.feature.home.credits.domain.usecase.GetStudentCreditsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -42,16 +39,7 @@ class HomeViewModelTest {
             Result.success(ActiveTeacher(profileId = "p1", code = "QSBT", displayName = "Sarah", subject = "Math"))
     }
 
-    private val fakeCreditsRepo = object : CreditsRepository {
-        override suspend fun getCredits() = Result.success<StudentCredits?>(
-            StudentCredits(remaining = 7, total = 10, daysRemaining = 20, planName = "Monthly", isActive = true),
-        )
-    }
-
-    private fun buildViewModel() = HomeViewModel(
-        GetActiveTeacherUseCase(fakeTeacherRepo),
-        GetStudentCreditsUseCase(fakeCreditsRepo),
-    )
+    private fun buildViewModel() = HomeViewModel(GetActiveTeacherUseCase(fakeTeacherRepo))
 
     // ── Initial state ──────────────────────────────────────────────────────────
 
@@ -65,14 +53,6 @@ class HomeViewModelTest {
     fun `initial state has correct userName`() = runTest(testDispatcher) {
         val vm = buildViewModel()
         assertEquals("Hussein", vm.state.value.userName)
-    }
-
-    @Test
-    fun `credits are hidden until loaded, then show the remaining credits`() = runTest(testDispatcher) {
-        val vm = buildViewModel()
-        assertEquals(null, vm.state.value.credits)
-        advanceUntilIdle()
-        assertEquals(7, vm.state.value.credits)
     }
 
     @Test

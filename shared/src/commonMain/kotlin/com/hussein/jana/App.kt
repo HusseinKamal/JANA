@@ -15,6 +15,7 @@ import com.hussein.jana.core.designsystem.JanaTheme
 import com.hussein.jana.core.designsystem.LocalAppLanguage
 import com.hussein.jana.core.designsystem.LocalAppLocale
 import com.hussein.jana.core.designsystem.LocalIsDarkMode
+import com.hussein.jana.core.designsystem.LocalTopBarUser
 import com.hussein.jana.core.designsystem.loadSavedDarkMode
 import com.hussein.jana.core.navigation.AppNavHost
 import com.hussein.jana.core.navigation.AppNavigator
@@ -23,6 +24,7 @@ import com.hussein.jana.core.navigation.FeatureEntryProvider
 import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.core.navigation.SplashRoute
 import com.hussein.jana.core.navigation.rememberAppNavState
+import com.hussein.jana.feature.home.topbar.TopBarUserStore
 import com.hussein.jana.core.session.SessionManager
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
@@ -33,6 +35,8 @@ fun App() {
 
     KoinContext {
         val localeManager = koinInject<AppLocaleManager>()
+        // Student's name, photo and credits for every top app bar in the app.
+        val topBarUser by koinInject<TopBarUserStore>().user.collectAsState()
         val language by localeManager.language.collectAsState()
         // True only for the very first build of the tree. Plain array, not State, so
         // flipping it inside remember{} doesn't trigger recomposition.
@@ -52,6 +56,7 @@ fun App() {
             LocalAppLanguage provides language,
             LocalAppLocale provides language.code,
             LocalIsDarkMode provides darkModeState,
+            LocalTopBarUser provides topBarUser,
             LocalLayoutDirection provides layoutDir,
         ) {
             // Compose resources 1.7.0 caches strings by Locale.current, which is not

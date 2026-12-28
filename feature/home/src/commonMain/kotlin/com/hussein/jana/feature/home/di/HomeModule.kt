@@ -16,7 +16,7 @@ import org.koin.dsl.module
 
 val homeModule = module {
     includes(activeTeacherModule, creditsModule, liveLessonsModule, coursesModule, teacherModule, profileModule)
-    viewModel { HomeViewModel(get(), get()) }
+    viewModel { HomeViewModel(get()) }
     viewModel { AiChatViewModel() }
     single<FeatureEntryProvider>(named("HomeEntryProvider")) { HomeEntryProvider() }
 }

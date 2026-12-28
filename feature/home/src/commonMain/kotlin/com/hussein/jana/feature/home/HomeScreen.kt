@@ -60,7 +60,6 @@ fun HomeScreen(
         topBar = {
             JanaTopBar(
                 screenTitle = homeTopBarTitle(state.teacherName, state.teacherGender, state.teacherSubject),
-                credits = state.credits,
                 showAvatar = true,
             )
         },

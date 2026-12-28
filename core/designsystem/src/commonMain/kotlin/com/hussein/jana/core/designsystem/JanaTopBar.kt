@@ -39,6 +39,9 @@ import org.jetbrains.compose.resources.stringResource
  * Layout (left → right):
  *  [Back?] [Logo 28dp] [spacer 8dp] [screenTitle]  [weight 1f]  [Credits?] [Avatar?] [actions]
  *
+ * Credits and the avatar photo/initials come from [LocalTopBarUser] (provided once at the app
+ * root), so every screen using this bar shows the signed-in student. Pass [credits] to override.
+ *
  * The outer Column carries [statusBarsPadding] so the content row sits
  * correctly below the system status bar in edge-to-edge mode.
  */
@@ -47,7 +50,7 @@ fun JanaTopBar(
     screenTitle: String,
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
-    credits: Int? = null,
+    credits: Int? = LocalTopBarUser.current.credits,
     showAvatar: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -96,7 +99,13 @@ fun JanaTopBar(
 
             // User avatar (optional)
             if (showAvatar) {
-                JanaInitialsAvatar(initials = "H", size = 36.dp)
+                val user = LocalTopBarUser.current
+                JanaAvatar(
+                    // Falls back to the app name's initial until the student's name is known.
+                    name = user.displayName.ifBlank { stringResource(Res.string.app_name) },
+                    imageUrl = user.avatarUrl,
+                    size = 36.dp,
+                )
             }
 
             // Extra actions slot

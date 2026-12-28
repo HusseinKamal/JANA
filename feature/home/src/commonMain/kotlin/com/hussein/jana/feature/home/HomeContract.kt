@@ -13,12 +13,6 @@ data class HomeState(
     val selectedTab: HomeTab = HomeTab.LIVE_LESSONS,
     val userName: String = "Hussein",
     /**
-     * Remaining lesson credits of the student's active subscription, from
-     * `GET /subscriptions/me`. `null` hides the badge: not loaded yet, load failed, or the
-     * student has no active subscription.
-     */
-    val credits: Int? = null,
-    /**
      * Name of the teacher whose platform the student is logged in to.
      * Shown in the Live tab title as "Jana (<teacherName>)".
      * Empty means unknown; the title then falls back to "Jana".

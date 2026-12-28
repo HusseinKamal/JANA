@@ -3,7 +3,6 @@ package com.hussein.jana.feature.home
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
 import com.hussein.jana.feature.home.activeteacher.domain.usecase.GetActiveTeacherUseCase
-import com.hussein.jana.feature.home.credits.domain.usecase.GetStudentCreditsUseCase
 import kotlinx.coroutines.launch
 
 /**
@@ -13,26 +12,15 @@ import kotlinx.coroutines.launch
  */
 class HomeViewModel(
     private val getActiveTeacher: GetActiveTeacherUseCase,
-    private val getStudentCredits: GetStudentCreditsUseCase,
 ) : BaseMviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
 
     init {
         loadActiveTeacher()
-        loadCredits()
     }
 
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.TabSelected -> setState { copy(selectedTab = intent.tab) }
-        }
-    }
-
-    /** Shows the remaining credits of an ACTIVE subscription; otherwise the badge stays hidden. */
-    private fun loadCredits() {
-        viewModelScope.launch {
-            getStudentCredits().onSuccess { credits ->
-                setState { copy(credits = credits?.takeIf { it.isActive }?.remaining) }
-            }
         }
     }
 
