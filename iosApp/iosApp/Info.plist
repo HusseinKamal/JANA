@@ -15,5 +15,11 @@
 	<array>
 		<string>zoomus</string>
 	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Jana adds your booked lessons to your calendar so you don't miss them.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Jana adds your booked lessons to your calendar so you don't miss them.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Jana adds your booked lessons to your calendar so you don't miss them.</string>
 </dict>
 </plist>
