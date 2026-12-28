@@ -36,7 +36,7 @@ fun lessonScheduleText(lesson: LiveLesson): String {
     return "$day • $time"
 }
 
-private class WallClock(
+internal class WallClock(
     val epochDay: Long,
     val year: Int,
     val month: Int,
@@ -51,7 +51,7 @@ private class WallClock(
  * this module compiles against 0.6.0. On that mismatch (NoClassDefFoundError) the time is shown in UTC instead of crashing.
  */
 @OptIn(ExperimentalTime::class)
-private fun wallClock(epochMs: Long): WallClock = try {
+internal fun wallClock(epochMs: Long): WallClock = try {
     val local = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(TimeZone.currentSystemDefault())
     WallClock(
         epochDay = local.date.toEpochDays().toLong(),

@@ -17,6 +17,13 @@ object ApiEndpoints {
     /** `GET` teachers the student is enrolled with. */
     const val ENROLLED_TEACHERS = "$API/enrollment/teachers"
 
+    /**
+     * `GET` the student's active subscription: `remainingCredits`, `totalCredits`,
+     * `daysRemaining`, `planName`, `status`. Answers 200 with an EMPTY body when the student
+     * has no subscription.
+     */
+    const val MY_SUBSCRIPTION = "$API/subscriptions/me"
+
     fun lesson(id: String) = "$API/lessons/$id"
     fun lessonZoomJoin(id: String) = "$API/lessons/$id/zoom/join"
     fun lessonFiles(id: String) = "$API/lessons/$id/files"
