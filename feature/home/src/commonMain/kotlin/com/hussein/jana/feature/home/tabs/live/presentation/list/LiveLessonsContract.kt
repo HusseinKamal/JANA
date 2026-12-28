@@ -38,7 +38,7 @@ sealed interface LiveLessonsIntent : MviIntent {
 }
 
 sealed interface LiveLessonsEffect : MviEffect {
-    data class OpenZoomUrl(val url: String) : LiveLessonsEffect
+    data class OpenZoomMeeting(val meetingNumber: Long, val joinUrl: String) : LiveLessonsEffect
     data class NavigateToDetail(val lessonId: String) : LiveLessonsEffect
     data class SyncCalendarSuccess(val count: Int) : LiveLessonsEffect
     /** The Screen maps the typed error to a string resource. */

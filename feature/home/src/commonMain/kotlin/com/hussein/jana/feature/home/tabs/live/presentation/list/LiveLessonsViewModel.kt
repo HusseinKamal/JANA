@@ -58,14 +58,19 @@ class LiveLessonsViewModel(
         }
     }
 
+    /**
+     * A blank join URL (or a meeting number <= 0) means the backend has not prepared the meeting
+     * yet. It is reported as "link isn't available yet" instead of opening a deep link without
+     * the passcode, which could land the student in a meeting they cannot enter.
+     */
     private fun joinZoom(lessonId: String) {
         if (currentState().isJoining) return
         setState { copy(isJoining = true) }
         viewModelScope.launch {
             getZoomJoinInfo(lessonId)
                 .onSuccess { info ->
-                    if (info.joinUrl.isNotBlank()) {
-                        sendEffect(LiveLessonsEffect.OpenZoomUrl(info.joinUrl))
+                    if (info.joinUrl.isNotBlank() && info.meetingNumber > 0) {
+                        sendEffect(LiveLessonsEffect.OpenZoomMeeting(info.meetingNumber, info.joinUrl))
                     } else {
                         sendEffect(LiveLessonsEffect.ShowZoomError(LiveError.NotFound))
                     }

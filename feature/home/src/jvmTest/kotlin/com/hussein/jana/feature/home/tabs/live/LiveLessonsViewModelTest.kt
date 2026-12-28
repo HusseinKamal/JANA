@@ -98,8 +98,9 @@ class LiveLessonsViewModelTest {
         vm.onIntent(LiveLessonsIntent.JoinZoom("l1"))
         advanceUntilIdle()
         val effect = vm.effect.first()
-        assertTrue(effect is LiveLessonsEffect.OpenZoomUrl)
-        assertEquals("https://zoom.us/test", effect.url)
+        assertTrue(effect is LiveLessonsEffect.OpenZoomMeeting)
+        assertEquals(123L, effect.meetingNumber)
+        assertEquals("https://zoom.us/test", effect.joinUrl)
         assertFalse(vm.state.value.isJoining)
     }
 

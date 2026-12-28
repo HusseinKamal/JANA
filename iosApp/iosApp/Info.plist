@@ -11,5 +11,9 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>zoomus</string>
+	</array>
 </dict>
 </plist>

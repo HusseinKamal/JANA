@@ -34,8 +34,7 @@ import com.hussein.jana.core.designsystem.btn_retry
 import com.hussein.jana.core.designsystem.courses_no_courses
 import com.hussein.jana.core.designsystem.error_generic
 import com.hussein.jana.core.designsystem.live_no_upcoming
-import com.hussein.jana.core.designsystem.live_no_zoom_link
-import com.hussein.jana.core.designsystem.openZoomUrl
+import com.hussein.jana.core.designsystem.openZoomMeeting
 import com.hussein.jana.core.designsystem.payment_subscription_activated
 import com.hussein.jana.core.designsystem.subscription_active_until
 import com.hussein.jana.core.designsystem.subscription_expired_on
@@ -59,11 +58,14 @@ import com.hussein.jana.feature.home.tabs.courses.presentation.common.toCardUiMo
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CheckoutUiState
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.components.CourseCheckoutSheetContent
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
+import com.hussein.jana.feature.home.tabs.live.presentation.liveErrorRes
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.NextLessonItem
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.UpcomingLessonCard
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.SubscriptionStatus
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.TeacherSubscription
 import com.hussein.jana.feature.home.tabs.teacher.presentation.common.formatShortDate
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -77,7 +79,6 @@ fun TeacherProfileScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val noZoomLink = stringResource(Res.string.live_no_zoom_link)
     val subscriptionActivated = stringResource(Res.string.payment_subscription_activated)
 
     LaunchedEffect(viewModel.effect) {
@@ -88,8 +89,16 @@ fun TeacherProfileScreen(
                     navigator.navigate(HomeRoute.CourseDetail(effect.courseId, effect.openCheckout))
                 is TeacherProfileEffect.NavigateToLessonDetail ->
                     navigator.navigate(HomeRoute.LessonDetail(effect.lessonId))
-                is TeacherProfileEffect.OpenZoomUrl -> openZoomUrl(effect.url)
-                TeacherProfileEffect.ShowNoZoomLink -> snackbarHostState.showSnackbar(noZoomLink)
+                is TeacherProfileEffect.OpenZoomMeeting ->
+                    if (!openZoomMeeting(effect.meetingNumber, effect.joinUrl)) {
+                        snackbarHostState.showSnackbar(
+                            getString(liveErrorRes(LiveError.NotFound, forZoomJoin = true)),
+                        )
+                    }
+                is TeacherProfileEffect.ShowZoomError ->
+                    snackbarHostState.showSnackbar(
+                        getString(liveErrorRes(effect.error, forZoomJoin = true)),
+                    )
                 TeacherProfileEffect.LiveSubscriptionActivated ->
                     snackbarHostState.showSnackbar(subscriptionActivated)
             }
@@ -218,7 +227,7 @@ fun TeacherProfileContent(
                         UpcomingLessonCard(
                             lesson = lesson,
                             onLessonClick = { onIntent(TeacherProfileIntent.OpenLesson(lesson.id)) },
-                            onJoinZoomClick = { onIntent(TeacherProfileIntent.JoinZoom(lesson.zoomUrl)) },
+                            onJoinZoomClick = { onIntent(TeacherProfileIntent.JoinZoom(lesson.id)) },
                         )
                     } else {
                         NextLessonItem(

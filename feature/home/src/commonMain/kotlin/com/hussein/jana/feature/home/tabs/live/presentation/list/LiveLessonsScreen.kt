@@ -39,13 +39,14 @@ import com.hussein.jana.core.designsystem.live_tab_next
 import com.hussein.jana.core.designsystem.live_tab_previous
 import com.hussein.jana.core.designsystem.live_tab_upcoming
 import com.hussein.jana.core.designsystem.live_upcoming_title
-import com.hussein.jana.core.designsystem.openZoomUrl
+import com.hussein.jana.core.designsystem.openZoomMeeting
 import com.hussein.jana.core.designsystem.paging.LazyPagingItems
 import com.hussein.jana.core.designsystem.paging.collectAsLazyPagingItems
 import com.hussein.jana.core.designsystem.paging.janaPagingFooter
 import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.CalendarSyncCard
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.NextLessonItem
@@ -79,7 +80,12 @@ fun LiveLessonsScreen(
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is LiveLessonsEffect.OpenZoomUrl -> openZoomUrl(effect.url)
+                is LiveLessonsEffect.OpenZoomMeeting ->
+                    if (!openZoomMeeting(effect.meetingNumber, effect.joinUrl)) {
+                        snackbarHostState.showSnackbar(
+                            getString(liveErrorRes(LiveError.NotFound, forZoomJoin = true)),
+                        )
+                    }
                 is LiveLessonsEffect.NavigateToDetail ->
                     navigator.navigate(HomeRoute.LessonDetail(effect.lessonId))
                 is LiveLessonsEffect.SyncCalendarSuccess -> {

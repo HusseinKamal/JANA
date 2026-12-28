@@ -10,6 +10,20 @@ actual fun openUrl(url: String) {
     }
 }
 
+internal actual val zoomScheme: String = "zoomus"
+
+/**
+ * UNVERIFIED on Windows (no Kotlin/Native build). `canOpenURL` needs the scheme listed in
+ * `LSApplicationQueriesSchemes` (Info.plist); https URLs are always openable.
+ */
+actual fun tryOpenUrl(url: String): Boolean {
+    val nsUrl = NSURL.URLWithString(url) ?: return false
+    val app = UIApplication.sharedApplication
+    if (!app.canOpenURL(nsUrl)) return false
+    app.openURL(nsUrl, options = emptyMap<Any?, Any?>(), completionHandler = null)
+    return true
+}
+
 /** iOS opens the native Calendar app via the calshow:// scheme. */
 internal actual val nativeCalendarUrl: String = "calshow://"
 

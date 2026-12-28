@@ -6,6 +6,7 @@ import com.hussein.jana.core.common.mvi.MviState
 import com.hussein.jana.feature.home.tabs.courses.domain.model.Course
 import com.hussein.jana.feature.home.tabs.courses.domain.model.PaymentMethod
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CheckoutUiState
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.TeacherProfile
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.TeacherSubscription
@@ -37,7 +38,7 @@ sealed interface TeacherProfileIntent : MviIntent {
     data class OpenCourse(val courseId: String) : TeacherProfileIntent
     data class SubscribeCourse(val courseId: String) : TeacherProfileIntent
     data class OpenLesson(val lessonId: String) : TeacherProfileIntent
-    data class JoinZoom(val url: String) : TeacherProfileIntent
+    data class JoinZoom(val lessonId: String) : TeacherProfileIntent
     data object SubscribeLiveLessons : TeacherProfileIntent
     data class PaymentMethodSelected(val method: PaymentMethod) : TeacherProfileIntent
     data object PayClicked : TeacherProfileIntent
@@ -52,7 +53,7 @@ sealed interface TeacherProfileEffect : MviEffect {
         val openCheckout: Boolean = false,
     ) : TeacherProfileEffect
     data class NavigateToLessonDetail(val lessonId: String) : TeacherProfileEffect
-    data class OpenZoomUrl(val url: String) : TeacherProfileEffect
-    data object ShowNoZoomLink : TeacherProfileEffect
+    data class OpenZoomMeeting(val meetingNumber: Long, val joinUrl: String) : TeacherProfileEffect
+    data class ShowZoomError(val error: LiveError) : TeacherProfileEffect
     data object LiveSubscriptionActivated : TeacherProfileEffect
 }

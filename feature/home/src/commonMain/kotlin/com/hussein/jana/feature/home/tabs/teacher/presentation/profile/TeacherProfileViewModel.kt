@@ -8,6 +8,8 @@ import com.hussein.jana.feature.home.tabs.courses.domain.usecase.ObserveCoursesU
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CheckoutStatus
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.CheckoutUiState
 import com.hussein.jana.feature.home.tabs.courses.presentation.detail.PaymentFailure
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetZoomJoinInfoUseCase
 import com.hussein.jana.feature.home.tabs.teacher.domain.model.SubscriptionStatus
 import com.hussein.jana.feature.home.tabs.teacher.domain.usecase.CreateLiveSubscriptionCheckoutUseCase
 import com.hussein.jana.feature.home.tabs.teacher.domain.usecase.GetActiveTeacherProfileUseCase
@@ -35,6 +37,7 @@ class TeacherProfileViewModel(
     private val getLiveLessonsSubscription: GetLiveLessonsSubscriptionUseCase,
     private val createLiveSubscriptionCheckout: CreateLiveSubscriptionCheckoutUseCase,
     private val verifyLiveSubscriptionPayment: VerifyLiveSubscriptionPaymentUseCase,
+    private val getZoomJoinInfo: GetZoomJoinInfoUseCase,
 ) : BaseMviViewModel<TeacherProfileUiState, TeacherProfileIntent, TeacherProfileEffect>(
     TeacherProfileUiState(),
 ) {
@@ -45,6 +48,9 @@ class TeacherProfileViewModel(
      * charged twice.
      */
     private var pendingSessionId: String? = null
+
+    /** Ignores double taps on Join while the Zoom credentials are being requested. */
+    private var joining = false
 
     init {
         onIntent(TeacherProfileIntent.Load)
@@ -76,18 +82,35 @@ class TeacherProfileViewModel(
             sendEffect(TeacherProfileEffect.NavigateToCourseDetail(intent.courseId, openCheckout = true))
         is TeacherProfileIntent.OpenLesson ->
             sendEffect(TeacherProfileEffect.NavigateToLessonDetail(intent.lessonId))
-        is TeacherProfileIntent.JoinZoom -> sendEffect(
-            if (intent.url.isBlank()) {
-                TeacherProfileEffect.ShowNoZoomLink
-            } else {
-                TeacherProfileEffect.OpenZoomUrl(intent.url)
-            },
-        )
+        is TeacherProfileIntent.JoinZoom -> joinZoom(intent.lessonId)
         TeacherProfileIntent.SubscribeLiveLessons -> openCheckout()
         is TeacherProfileIntent.PaymentMethodSelected -> selectMethod(intent)
         TeacherProfileIntent.PayClicked -> startPaymentIf(CheckoutStatus.SELECTING_METHOD)
         TeacherProfileIntent.RetryPayment -> startPaymentIf(CheckoutStatus.FAILED)
         TeacherProfileIntent.DismissCheckout -> dismissCheckout()
+    }
+
+    /**
+     * Same rule as the Live tab: a blank join URL (or meeting number <= 0) means the meeting is
+     * not ready yet and is reported as "link isn't available yet".
+     */
+    private fun joinZoom(lessonId: String) {
+        if (joining) return
+        joining = true
+        viewModelScope.launch {
+            getZoomJoinInfo(lessonId)
+                .onSuccess { info ->
+                    if (info.joinUrl.isNotBlank() && info.meetingNumber > 0) {
+                        sendEffect(TeacherProfileEffect.OpenZoomMeeting(info.meetingNumber, info.joinUrl))
+                    } else {
+                        sendEffect(TeacherProfileEffect.ShowZoomError(LiveError.NotFound))
+                    }
+                }
+                .onFailure {
+                    sendEffect(TeacherProfileEffect.ShowZoomError(it as? LiveError ?: LiveError.Unknown))
+                }
+            joining = false
+        }
     }
 
     // ── Section loaders ──────────────────────────────────────────────────────

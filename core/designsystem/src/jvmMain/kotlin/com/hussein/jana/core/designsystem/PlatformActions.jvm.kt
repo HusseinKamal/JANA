@@ -11,6 +11,19 @@ actual fun openUrl(url: String) {
     } catch (_: Exception) { /* silent — desktop may not support browsing */ }
 }
 
+internal actual val zoomScheme: String = "zoommtg"
+
+actual fun tryOpenUrl(url: String): Boolean = try {
+    if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+        Desktop.getDesktop().browse(URI(url))
+        true
+    } else {
+        false
+    }
+} catch (_: Exception) {
+    false
+}
+
 /** Desktop opens Google Calendar in the system browser. */
 internal actual val nativeCalendarUrl: String = "https://calendar.google.com"
 

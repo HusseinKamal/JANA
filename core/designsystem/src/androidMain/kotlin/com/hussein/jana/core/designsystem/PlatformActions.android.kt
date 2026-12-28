@@ -1,5 +1,6 @@
 package com.hussein.jana.core.designsystem
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.CalendarContract
@@ -10,6 +11,24 @@ actual fun openUrl(url: String) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     )
+}
+
+internal actual val zoomScheme: String = "zoomus"
+
+actual fun tryOpenUrl(url: String): Boolean {
+    val ctx = _appContext ?: return false
+    return try {
+        ctx.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        )
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
 }
 
 internal actual val nativeCalendarUrl: String = "content://com.android.calendar/time/"

@@ -7,6 +7,12 @@ package com.hussein.jana.core.designsystem
 expect fun openUrl(url: String)
 
 /**
+ * Like [openUrl] but reports whether a handler accepted the URL (false when no app can open it,
+ * e.g. an uninstalled app's custom scheme).
+ */
+expect fun tryOpenUrl(url: String): Boolean
+
+/**
  * Opens the device's native calendar app.
  *  - Android  → content://com.android.calendar/time/ (native Calendar)
  *  - iOS      → calshow://  (iOS Calendar app)

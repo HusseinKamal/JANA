@@ -35,5 +35,5 @@ val teacherModule = module {
     factoryOf(::SendTeacherMessageUseCase)
 
     viewModel { TeacherChatViewModel(get(), get(), get()) }
-    viewModel { TeacherProfileViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { TeacherProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 }
