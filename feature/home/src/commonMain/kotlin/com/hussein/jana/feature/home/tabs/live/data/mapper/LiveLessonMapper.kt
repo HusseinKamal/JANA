@@ -14,15 +14,19 @@ import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFileType
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.model.ZoomJoinInfo
-import kotlinx.datetime.Instant
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 internal fun nowEpochMs(): Long = Clock.System.now().toEpochMilliseconds()
 
 private const val MS_PER_MINUTE = 60_000L
 
-/** Parses an ISO-8601 instant; an unexpected value yields 0 instead of throwing. */
+/**
+ * Parses an ISO-8601 instant; an unexpected value yields 0 instead of throwing. Uses the stdlib
+ * [Instant]: the JVM runtime resolves kotlinx-datetime 0.7.1 (via Compose Material3), which no
+ * longer has kotlinx.datetime.Instant, while Android/iOS compile and run against 0.6.0.
+ */
 internal fun parseEpochMs(value: String?): Long =
     value?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() } ?: 0L
 

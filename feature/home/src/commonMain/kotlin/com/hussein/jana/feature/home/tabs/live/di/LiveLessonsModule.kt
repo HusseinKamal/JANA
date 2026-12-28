@@ -31,7 +31,7 @@ val liveLessonsModule = module {
     factoryOf(::GetLessonFilesUseCase)
     factoryOf(::GetLessonExamsUseCase)
     factoryOf(::SyncCalendarUseCase)
-    viewModel { LiveLessonsViewModel(get(), get(), get(), get()) }
+    viewModel { LiveLessonsViewModel(get(), get(), get(), get(), get()) }
     viewModel { (lessonId: String) -> LessonDetailViewModel(lessonId, get(), get(), get()) }
     viewModel { (title: String, url: String, fileType: String) ->
         FilePreviewViewModel(initialTitle = title, initialUrl = url, initialFileType = fileType)

@@ -6,6 +6,7 @@ import androidx.paging.cachedIn
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetZoomJoinInfoUseCase
@@ -26,6 +27,7 @@ class LiveLessonsViewModel(
     getPreviousLiveLessons: GetPreviousLiveLessonsUseCase,
     private val getZoomJoinInfo: GetZoomJoinInfoUseCase,
     private val syncCalendar: SyncCalendarUseCase,
+    private val getLessonDetails: GetLessonDetailsUseCase,
 ) : BaseMviViewModel<LiveLessonsUiState, LiveLessonsIntent, LiveLessonsEffect>(
     LiveLessonsUiState(),
 ) {
@@ -42,7 +44,18 @@ class LiveLessonsViewModel(
             sendEffect(LiveLessonsEffect.NavigateToDetail(intent.lessonId))
         is LiveLessonsIntent.CalendarLessonsLoaded ->
             setState { copy(calendarLessons = intent.lessons) }
+        is LiveLessonsIntent.HeroShown -> loadHeroStatus(intent.lessonId)
         LiveLessonsIntent.SyncCalendarClicked -> handleSyncCalendar()
+    }
+
+    private fun loadHeroStatus(lessonId: String) {
+        if (currentState().heroLessonId == lessonId) return
+        setState { copy(heroLessonId = lessonId, heroStatus = null) }
+        viewModelScope.launch {
+            getLessonDetails(lessonId).onSuccess { lesson ->
+                if (currentState().heroLessonId == lessonId) setState { copy(heroStatus = lesson.status) }
+            }
+        }
     }
 
     private fun joinZoom(lessonId: String) {

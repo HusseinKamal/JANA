@@ -45,6 +45,7 @@ import com.hussein.jana.core.designsystem.paging.collectAsLazyPagingItems
 import com.hussein.jana.core.designsystem.paging.janaPagingFooter
 import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.HomeRoute
+import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.CalendarSyncCard
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.NextLessonItem
@@ -151,6 +152,8 @@ fun LiveLessonsContent(
                         items = upcoming,
                         isCalendarSynced = state.isCalendarSynced,
                         isJoining = state.isJoining,
+                        heroLessonId = state.heroLessonId,
+                        heroStatus = state.heroStatus,
                         onIntent = onIntent,
                     )
                     LiveTab.NEXT -> NextTab(items = upcoming, onIntent = onIntent)
@@ -207,8 +210,12 @@ private fun UpcomingTab(
     items: LazyPagingItems<LiveLesson>,
     isCalendarSynced: Boolean,
     isJoining: Boolean,
+    heroLessonId: String?,
+    heroStatus: LessonStatus?,
     onIntent: (LiveLessonsIntent) -> Unit,
 ) {
+    val heroId = if (items.itemCount > 0) items.peek(0)?.id else null
+    LaunchedEffect(heroId) { heroId?.let { onIntent(LiveLessonsIntent.HeroShown(it)) } }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = ListPadding,
@@ -219,7 +226,12 @@ private fun UpcomingTab(
         }
         // Hero = first loaded item (the soonest lesson). Reading index 0 also tells paging
         // that the list is short, so the next page is requested when fewer than ~5 items exist.
-        val hero = if (items.itemCount > 0) items[0] else null
+        val loadedHero = if (items.itemCount > 0) items[0] else null
+        val hero = if (loadedHero != null && heroLessonId == loadedHero.id && heroStatus != null) {
+            loadedHero.copy(status = heroStatus)
+        } else {
+            loadedHero
+        }
         val shown = emptyOrFailedState(items, visibleCount = if (hero != null) 1 else 0) {
             stringResource(Res.string.live_no_upcoming)
         }

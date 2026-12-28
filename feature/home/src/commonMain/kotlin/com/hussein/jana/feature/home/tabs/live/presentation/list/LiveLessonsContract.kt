@@ -3,6 +3,7 @@ package com.hussein.jana.feature.home.tabs.live.presentation.list
 import com.hussein.jana.core.common.mvi.MviEffect
 import com.hussein.jana.core.common.mvi.MviIntent
 import com.hussein.jana.core.common.mvi.MviState
+import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 
@@ -17,6 +18,13 @@ data class LiveLessonsUiState(
     val isJoining: Boolean = false,
     /** Future lessons currently loaded in the list; the Screen reports them for calendar sync. */
     val calendarLessons: List<LiveLesson> = emptyList(),
+    /**
+     * Backend status of the hero lesson (GET /lessons/{id}), keyed by [heroLessonId]. A booking
+     * has no lesson status, so the list derives it from the clock; this replaces it for the hero
+     * so LIVE_NOW is shown only when the backend says the lesson is LIVE.
+     */
+    val heroLessonId: String? = null,
+    val heroStatus: LessonStatus? = null,
 ) : MviState
 
 sealed interface LiveLessonsIntent : MviIntent {
@@ -24,6 +32,8 @@ sealed interface LiveLessonsIntent : MviIntent {
     data class JoinZoom(val lessonId: String) : LiveLessonsIntent
     data class OpenLessonDetail(val lessonId: String) : LiveLessonsIntent
     data class CalendarLessonsLoaded(val lessons: List<LiveLesson>) : LiveLessonsIntent
+    /** The Screen reports the hero lesson so its backend status can be fetched once. */
+    data class HeroShown(val lessonId: String) : LiveLessonsIntent
     data object SyncCalendarClicked : LiveLessonsIntent
 }
 

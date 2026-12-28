@@ -8,6 +8,7 @@ import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.model.ZoomJoinInfo
 import com.hussein.jana.feature.home.tabs.live.domain.repository.LiveLessonRepository
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetZoomJoinInfoUseCase
@@ -88,6 +89,7 @@ class LiveLessonsViewModelTest {
         getPreviousLiveLessons = GetPreviousLiveLessonsUseCase(fakeRepo),
         getZoomJoinInfo = GetZoomJoinInfoUseCase(fakeRepo),
         syncCalendar = SyncCalendarUseCase(fakeRepo),
+        getLessonDetails = GetLessonDetailsUseCase(fakeRepo),
     )
 
     @Test
