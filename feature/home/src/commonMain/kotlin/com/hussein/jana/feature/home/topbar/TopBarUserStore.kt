@@ -5,6 +5,7 @@ import com.hussein.jana.core.session.SessionManager
 import com.hussein.jana.core.session.model.SessionAccount
 import com.hussein.jana.feature.home.credits.domain.usecase.GetStudentCreditsUseCase
 import com.hussein.jana.feature.home.tabs.live.data.mapper.resolveUrl
+import com.hussein.jana.feature.home.topbar.domain.usecase.GetStudentIdentityUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,17 +19,20 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The signed-in student's top-bar data, shared by the whole app.
+ * The signed-in student's top-bar data (name/initials, photo, credits), shared by the whole app.
  *
- * - Name and photo come from the active session (the login response), so they are available at
- *   once and follow account switches and logout.
- * - Credits come from `GET /subscriptions/me`. They are reloaded whenever the active account
- *   changes, and on [refresh] (e.g. after a purchase). Credits that belong to another account are
+ * - **Cache first:** the name and photo come from the active session, which is saved on the
+ *   device at login. They show at once, also offline, and follow account switches and logout.
+ * - **API refresh:** whenever the active account changes (and on [refresh]) the student's profile
+ *   is loaded from `GET /students/me` and written back to the saved session, so the next start
+ *   already shows the fresh name and photo. If that call fails, the cached values stay.
+ * - **Credits** come from `GET /subscriptions/me`. Credits that belong to another account are
  *   never shown.
  */
 class TopBarUserStore(
     private val sessionManager: SessionManager,
     private val getStudentCredits: GetStudentCreditsUseCase,
+    private val getStudentIdentity: GetStudentIdentityUseCase,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -44,14 +48,19 @@ class TopBarUserStore(
             sessionManager.activeSession
                 .map { it?.accountId }
                 .distinctUntilChanged()
-                .collect { accountId -> if (accountId != null) loadCredits(accountId) }
+                .collect { accountId -> if (accountId != null) loadAll(accountId) }
         }
     }
 
-    /** Reloads the credits of the active account. */
+    /** Reloads the credits and the profile of the active account. */
     fun refresh() {
         val accountId = sessionManager.activeSession.value?.accountId ?: return
+        loadAll(accountId)
+    }
+
+    private fun loadAll(accountId: String) {
         scope.launch { loadCredits(accountId) }
+        scope.launch { refreshProfile(accountId) }
     }
 
     private suspend fun loadCredits(accountId: String) {
@@ -61,6 +70,21 @@ class TopBarUserStore(
             if (sessionManager.activeSession.value?.accountId == accountId) {
                 credits.value = accountId to remaining
             }
+        }
+    }
+
+    /** Writes the API's name and photo into the saved session; failures keep the cached values. */
+    private suspend fun refreshProfile(accountId: String) {
+        getStudentIdentity().onSuccess { identity ->
+            val session = sessionManager.activeSession.value ?: return@onSuccess
+            if (session.accountId != accountId) return@onSuccess
+            sessionManager.updateUser(
+                session.user.copy(
+                    fullName = identity.name ?: session.user.fullName,
+                    // The server is the source of truth for the photo, including "no photo".
+                    avatarUrl = identity.avatarUrl,
+                ),
+            )
         }
     }
 }

@@ -24,6 +24,12 @@ object ApiEndpoints {
      */
     const val MY_SUBSCRIPTION = "$API/subscriptions/me"
 
+    /**
+     * GET the student's profile (ullName, vatarUrl, profileImage, ...). NOTE: the backend
+     * currently answers 500 for this call; callers must keep working with cached data.
+     */
+    const val MY_STUDENT_PROFILE = "$API/students/me"
+
     fun lesson(id: String) = "$API/lessons/$id"
     fun lessonZoomJoin(id: String) = "$API/lessons/$id/zoom/join"
     fun lessonFiles(id: String) = "$API/lessons/$id/files"

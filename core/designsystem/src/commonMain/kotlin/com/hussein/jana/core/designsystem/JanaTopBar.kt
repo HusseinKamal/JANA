@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -81,15 +82,19 @@ fun JanaTopBar(
             // Brand logo + screen title
             JanaLogoCard(size = 28.dp)
             Spacer(modifier = Modifier.width(8.dp))
+            // The title takes the remaining width and is cut with "…". Without a width limit a
+            // long "Mr. name · subject" title used the whole row and pushed the credits badge and
+            // the avatar off the screen.
             Text(
                 text = screenTitle,
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-
-            // Push right-side content to the end
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(8.dp))
 
             // Credits badge (optional)
             if (credits != null) {

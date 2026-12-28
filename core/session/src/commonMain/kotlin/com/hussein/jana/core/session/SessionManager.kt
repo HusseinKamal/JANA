@@ -4,6 +4,7 @@ import com.hussein.jana.core.datastore.AppPreferences
 import com.hussein.jana.core.datastore.SecureStorage
 import com.hussein.jana.core.datastore.TokenRepository
 import com.hussein.jana.core.session.model.SessionAccount
+import com.hussein.jana.core.session.model.SessionUser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +34,12 @@ interface SessionManager {
     suspend fun restore()
     suspend fun saveSession(account: SessionAccount)
     suspend fun updateTokens(accessToken: String, refreshToken: String)
+
+    /**
+     * Replaces the cached user (name, photo) of the active account, for example after the profile
+     * was refreshed from the API. Does nothing when no account is active or nothing changed.
+     */
+    suspend fun updateUser(user: SessionUser)
     suspend fun clearActiveSession()
     fun notifySessionExpired()
     suspend fun lastTeacherId(): String?
@@ -87,6 +94,14 @@ class SessionManagerImpl(
         val updated = _activeSession.value
             ?.copy(accessToken = accessToken, refreshToken = refreshToken)
             ?: return@withLock
+        writeAccount(updated)
+        _activeSession.value = updated
+    }
+
+    override suspend fun updateUser(user: SessionUser) = mutex.withLock {
+        val current = _activeSession.value ?: return@withLock
+        if (current.user == user) return@withLock
+        val updated = current.copy(user = user)
         writeAccount(updated)
         _activeSession.value = updated
     }
