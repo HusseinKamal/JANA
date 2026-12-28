@@ -37,6 +37,7 @@ import com.hussein.jana.core.designsystem.live_status_live_now
 import com.hussein.jana.core.designsystem.live_status_upcoming
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
+import com.hussein.jana.feature.home.tabs.live.presentation.lessonScheduleText
 import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +48,7 @@ fun UpcomingLessonCard(
     onLessonClick: () -> Unit,
     onJoinZoomClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isJoining: Boolean = false,
 ) {
     val (statusTextRes, containerColor, textColor) = when (lesson.status) {
         LessonStatus.LIVE_NOW -> Triple(
@@ -90,7 +92,7 @@ fun UpcomingLessonCard(
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = "${lesson.subject} • ${lesson.level}",
+                    text = lesson.subject,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -107,13 +109,14 @@ fun UpcomingLessonCard(
             Spacer(modifier = Modifier.height(12.dp))
 
             JanaDateTimeLabel(
-                formattedDateTime = "${lesson.dateText} • ${lesson.timeText}",
+                formattedDateTime = lessonScheduleText(lesson),
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = onJoinZoomClick,
+                enabled = !isJoining,
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(

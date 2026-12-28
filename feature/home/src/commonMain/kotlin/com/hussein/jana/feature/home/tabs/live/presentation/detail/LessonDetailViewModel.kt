@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFileType
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonExamsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonFilesUseCase
@@ -33,7 +34,7 @@ class LessonDetailViewModel(
     }
 
     fun loadDetail() {
-        setState { copy(isLoading = true, error = null) }
+        setState { copy(isLoading = true, error = null, filesFailed = false, examsFailed = false) }
         viewModelScope.launch {
             val detailsDeferred = async { getLessonDetails(lessonId) }
             val filesDeferred = async { getLessonFiles(lessonId) }
@@ -50,12 +51,14 @@ class LessonDetailViewModel(
                         lesson = detailsResult.getOrNull(),
                         files = filesResult.getOrDefault(emptyList()),
                         exams = examsResult.getOrDefault(emptyList()),
+                        filesFailed = filesResult.isFailure,
+                        examsFailed = examsResult.isFailure,
                         error = null,
                     )
                 }
             } else {
-                val errorMsg = detailsResult.exceptionOrNull()?.message ?: "Failed to load lesson detail"
-                setState { copy(isLoading = false, error = errorMsg) }
+                val error = detailsResult.exceptionOrNull() as? LiveError ?: LiveError.Unknown
+                setState { copy(isLoading = false, error = error) }
             }
         }
     }

@@ -1,7 +1,11 @@
 package com.hussein.jana.feature.home
 
+import com.hussein.jana.feature.home.activeteacher.domain.model.ActiveTeacher
+import com.hussein.jana.feature.home.activeteacher.domain.repository.ActiveTeacherRepository
+import com.hussein.jana.feature.home.activeteacher.domain.usecase.GetActiveTeacherUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -29,7 +33,13 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel() = HomeViewModel()
+    private val fakeTeacherRepo = object : ActiveTeacherRepository {
+        override suspend fun getActiveTeacherProfileId() = Result.success("p1")
+        override suspend fun getActiveTeacher() =
+            Result.success(ActiveTeacher(profileId = "p1", code = "QSBT", displayName = "Sarah", subject = "Math"))
+    }
+
+    private fun buildViewModel() = HomeViewModel(GetActiveTeacherUseCase(fakeTeacherRepo))
 
     // ── Initial state ──────────────────────────────────────────────────────────
 
@@ -49,6 +59,16 @@ class HomeViewModelTest {
     fun `initial state has credits`() = runTest(testDispatcher) {
         val vm = buildViewModel()
         assertEquals(12, vm.state.value.credits)
+    }
+
+    @Test
+    fun `initial state is neutral and active teacher fills the top bar`() = runTest(testDispatcher) {
+        val vm = buildViewModel()
+        assertEquals("", vm.state.value.teacherName)
+        assertEquals(TeacherGender.UNKNOWN, vm.state.value.teacherGender)
+        advanceUntilIdle()
+        assertEquals("Sarah", vm.state.value.teacherName)
+        assertEquals("Math", vm.state.value.teacherSubject)
     }
 
     // ── Tab selection ──────────────────────────────────────────────────────────

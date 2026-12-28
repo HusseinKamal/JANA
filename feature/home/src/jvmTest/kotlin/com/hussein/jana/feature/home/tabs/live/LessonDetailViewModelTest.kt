@@ -1,5 +1,10 @@
 package com.hussein.jana.feature.home.tabs.live
 
+import androidx.paging.PagingData
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
+import com.hussein.jana.feature.home.tabs.live.domain.model.ZoomJoinInfo
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonExam
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFileType
@@ -36,11 +41,8 @@ class LessonDetailViewModelTest {
     private val fakeLesson = LiveLesson(
         id = "l1",
         subject = "Math",
-        level = "Senior",
         title = "Calculus",
         teacherName = "Dr. Ahmed",
-        dateText = "Today",
-        timeText = "4:00 PM",
         status = LessonStatus.UPCOMING,
     )
 
@@ -60,9 +62,12 @@ class LessonDetailViewModelTest {
     )
 
     private val fakeRepo = object : LiveLessonRepository {
-        override suspend fun getUpcomingLiveLessons() = Result.success(emptyList<LiveLesson>())
-        override suspend fun getNextLiveLessons() = Result.success(emptyList<LiveLesson>())
-        override suspend fun getPreviousLiveLessons() = Result.success(emptyList<LiveLesson>())
+        override fun upcomingLessons(): Flow<PagingData<LiveLesson>> = emptyFlow()
+        override fun previousLessons(): Flow<PagingData<LiveLesson>> = emptyFlow()
+        override suspend fun getUpcomingLessonsSnapshot() = Result.success(emptyList<LiveLesson>())
+        override suspend fun getPreviousLessonsSnapshot() = Result.success(emptyList<LiveLesson>())
+        override suspend fun getZoomJoinInfo(lessonId: String): Result<ZoomJoinInfo> =
+            Result.failure(LiveError.NotFound)
         override suspend fun getLessonDetails(lessonId: String) = Result.success(fakeLesson)
         override suspend fun getLessonFiles(lessonId: String) = Result.success(listOf(fakeFile))
         override suspend fun getLessonExams(lessonId: String) = Result.success(listOf(fakeExam))

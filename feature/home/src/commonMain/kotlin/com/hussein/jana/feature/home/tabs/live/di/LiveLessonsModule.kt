@@ -6,9 +6,10 @@ import com.hussein.jana.feature.home.tabs.live.domain.repository.LiveLessonRepos
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonExamsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonFilesUseCase
-import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetNextLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLessonsSnapshotUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLessonsUseCase
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetZoomJoinInfoUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.SyncCalendarUseCase
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.LessonDetailViewModel
 import com.hussein.jana.feature.home.tabs.live.presentation.list.LiveLessonsViewModel
@@ -22,15 +23,14 @@ import org.koin.dsl.module
 val liveLessonsModule = module {
     singleOf(::LiveLessonApi)
     singleOf(::LiveLessonRepositoryImpl) bind LiveLessonRepository::class
-
     factoryOf(::GetUpcomingLiveLessonsUseCase)
-    factoryOf(::GetNextLiveLessonsUseCase)
     factoryOf(::GetPreviousLiveLessonsUseCase)
+    factoryOf(::GetZoomJoinInfoUseCase)
+    factoryOf(::GetPreviousLessonsSnapshotUseCase)
     factoryOf(::GetLessonDetailsUseCase)
     factoryOf(::GetLessonFilesUseCase)
     factoryOf(::GetLessonExamsUseCase)
     factoryOf(::SyncCalendarUseCase)
-
     viewModel { LiveLessonsViewModel(get(), get(), get(), get()) }
     viewModel { (lessonId: String) -> LessonDetailViewModel(lessonId, get(), get(), get()) }
     viewModel { (title: String, url: String, fileType: String) ->

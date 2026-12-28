@@ -23,6 +23,7 @@ import com.hussein.jana.core.designsystem.live_status_live_now
 import com.hussein.jana.core.designsystem.live_status_upcoming
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
+import com.hussein.jana.feature.home.tabs.live.presentation.lessonScheduleText
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -63,7 +64,7 @@ fun LessonInfoHeader(
             )
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "${lesson.subject} • ${lesson.level}",
+                text = lesson.subject,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -88,7 +89,7 @@ fun LessonInfoHeader(
         Spacer(modifier = Modifier.height(12.dp))
 
         JanaDateTimeLabel(
-            formattedDateTime = "${lesson.dateText} • ${lesson.timeText}",
+            formattedDateTime = lessonScheduleText(lesson),
         )
 
         if (lesson.description.isNotEmpty()) {

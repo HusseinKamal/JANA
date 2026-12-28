@@ -7,14 +7,12 @@ enum class LessonStatus {
 data class LiveLesson(
     val id: String,
     val subject: String,
-    val level: String,
     val title: String,
-    val teacherName: String,
-    val dateText: String,
-    val timeText: String,
+    val teacherName: String = "",
     val startEpochMs: Long = 0L,
+    val endEpochMs: Long = 0L,
+    val durationMinutes: Int = 0,
     val status: LessonStatus = LessonStatus.UPCOMING,
-    val minsUntilStart: Int = 0,
     val zoomUrl: String = "",
     val description: String = "",
 )

@@ -1,100 +1,78 @@
 package com.hussein.jana.feature.home.tabs.live.presentation.list
 
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
-import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
-import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetNextLiveLessonsUseCase
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
+import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLessonsUseCase
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetZoomJoinInfoUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.SyncCalendarUseCase
-import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
+/**
+ * Both paged flows are created once and cached in [viewModelScope], so switching inner tabs (or
+ * recomposing) never refetches; only an explicit refresh reloads page 0.
+ *
+ * Hero + Next share ONE flow ([upcomingPaging], `GET /students/me/lessons`): the Upcoming tab
+ * shows its first item (the soonest lesson) as the hero card and the Next tab shows the same
+ * list without that first item. Both tabs therefore always agree and cost a single request.
+ */
 class LiveLessonsViewModel(
-    private val getUpcomingLiveLessons: GetUpcomingLiveLessonsUseCase,
-    private val getNextLiveLessons: GetNextLiveLessonsUseCase,
-    private val getPreviousLiveLessons: GetPreviousLiveLessonsUseCase,
+    getUpcomingLiveLessons: GetUpcomingLiveLessonsUseCase,
+    getPreviousLiveLessons: GetPreviousLiveLessonsUseCase,
+    private val getZoomJoinInfo: GetZoomJoinInfoUseCase,
     private val syncCalendar: SyncCalendarUseCase,
 ) : BaseMviViewModel<LiveLessonsUiState, LiveLessonsIntent, LiveLessonsEffect>(
     LiveLessonsUiState(),
 ) {
+    val upcomingPaging: Flow<PagingData<LiveLesson>> =
+        getUpcomingLiveLessons().cachedIn(viewModelScope)
 
-    init {
-        loadLessons()
-    }
+    val previousPaging: Flow<PagingData<LiveLesson>> =
+        getPreviousLiveLessons().cachedIn(viewModelScope)
 
     override fun onIntent(intent: LiveLessonsIntent) = when (intent) {
         is LiveLessonsIntent.TabSelected -> setState { copy(selectedTab = intent.tab) }
-        LiveLessonsIntent.LoadLessons -> loadLessons()
-        is LiveLessonsIntent.JoinZoom -> {
-            if (intent.url.isNotBlank()) {
-                sendEffect(LiveLessonsEffect.OpenZoomUrl(intent.url))
-            } else {
-                // No hardcoded string — the screen resolves live_no_zoom_link from string resources
-                sendEffect(LiveLessonsEffect.ShowNoZoomLink)
-            }
-        }
+        is LiveLessonsIntent.JoinZoom -> joinZoom(intent.lessonId)
         is LiveLessonsIntent.OpenLessonDetail ->
             sendEffect(LiveLessonsEffect.NavigateToDetail(intent.lessonId))
+        is LiveLessonsIntent.CalendarLessonsLoaded ->
+            setState { copy(calendarLessons = intent.lessons) }
         LiveLessonsIntent.SyncCalendarClicked -> handleSyncCalendar()
     }
 
-    private fun loadLessons() {
-        setState { copy(isLoading = true, error = null) }
+    private fun joinZoom(lessonId: String) {
+        if (currentState().isJoining) return
+        setState { copy(isJoining = true) }
         viewModelScope.launch {
-            val upcomingDeferred = async { getUpcomingLiveLessons() }
-            val nextDeferred = async { getNextLiveLessons() }
-            val previousDeferred = async { getPreviousLiveLessons() }
-
-            val upcomingResult = upcomingDeferred.await()
-            val nextResult = nextDeferred.await()
-            val previousResult = previousDeferred.await()
-
-            if (upcomingResult.isSuccess) {
-                val upcomingAll = upcomingResult.getOrDefault(emptyList())
-                // Hero: first LIVE_NOW lesson, else first UPCOMING by date
-                val hero = upcomingAll.firstOrNull { it.status == LessonStatus.LIVE_NOW }
-                    ?: upcomingAll.minByOrNull { it.startEpochMs }
-
-                // Propagate any partial failures so the screen can display an error.
-                // Finding 4 fix: don't silently clear error when next/previous loads fail.
-                val partialError = when {
-                    !nextResult.isSuccess ->
-                        nextResult.exceptionOrNull()?.message ?: "Failed to load upcoming lessons"
-                    !previousResult.isSuccess ->
-                        previousResult.exceptionOrNull()?.message ?: "Failed to load previous lessons"
-                    else -> null
+            getZoomJoinInfo(lessonId)
+                .onSuccess { info ->
+                    if (info.joinUrl.isNotBlank()) {
+                        sendEffect(LiveLessonsEffect.OpenZoomUrl(info.joinUrl))
+                    } else {
+                        sendEffect(LiveLessonsEffect.ShowZoomError(LiveError.NotFound))
+                    }
                 }
-
-                setState {
-                    copy(
-                        isLoading = false,
-                        upcomingLesson = hero,
-                        nextLessons = nextResult.getOrDefault(emptyList()),
-                        previousLessons = previousResult.getOrDefault(emptyList()),
-                        error = partialError,
-                    )
+                .onFailure {
+                    sendEffect(LiveLessonsEffect.ShowZoomError(it as? LiveError ?: LiveError.Unknown))
                 }
-            } else {
-                val errorMsg = upcomingResult.exceptionOrNull()?.message
-                    ?: "Failed to load live lessons"
-                setState { copy(isLoading = false, error = errorMsg) }
-            }
+            setState { copy(isJoining = false) }
         }
     }
 
     private fun handleSyncCalendar() {
-        val futureLessons = listOfNotNull(currentState().upcomingLesson) +
-            currentState().nextLessons
-        if (futureLessons.isEmpty()) return
-
+        val lessons = currentState().calendarLessons
+        if (lessons.isEmpty()) return
         viewModelScope.launch {
-            val result = syncCalendar(futureLessons)
+            val result = syncCalendar(lessons)
             if (result.isSuccess && result.getOrDefault(false)) {
                 setState { copy(isCalendarSynced = true) }
-                sendEffect(LiveLessonsEffect.SyncCalendarSuccess(futureLessons.size))
+                sendEffect(LiveLessonsEffect.SyncCalendarSuccess(lessons.size))
             } else {
-                // No hardcoded string — the screen resolves live_calendar_sync_failed
                 sendEffect(LiveLessonsEffect.ShowCalendarSyncFailed)
             }
         }

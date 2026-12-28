@@ -572,4 +572,6 @@
     <string name="live_error_server">Server problem</string>
     <string name="live_error_network">Can\'t reach server</string>
     <string name="live_error_unknown">Something went wrong</string>
+    <string name="lesson_files_load_failed">Couldn\'t load the files</string>
+    <string name="lesson_exams_load_failed">Couldn\'t load the exams</string>
 </resources>

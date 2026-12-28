@@ -24,6 +24,7 @@ kotlin {
             implementation(project(":core:navigation"))
             implementation(project(":core:datastore"))
             implementation(project(":core:session"))
+            implementation(project(":core:network"))
             implementation(project(":shared-models"))
 
             implementation(libs.compose.runtime)
@@ -41,6 +42,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.ktor.client.core)
         }
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)

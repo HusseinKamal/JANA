@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.hussein.jana.core.designsystem.JanaDateTimeLabel
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
+import com.hussein.jana.feature.home.tabs.live.presentation.lessonScheduleText
 
 @Composable
 fun NextLessonItem(
@@ -61,7 +62,7 @@ fun NextLessonItem(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 JanaDateTimeLabel(
-                    formattedDateTime = "${lesson.dateText} • ${lesson.timeText}",
+                    formattedDateTime = lessonScheduleText(lesson),
                 )
             }
 

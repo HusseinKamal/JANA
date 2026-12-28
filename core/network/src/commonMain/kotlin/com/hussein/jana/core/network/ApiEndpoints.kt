@@ -1,0 +1,26 @@
+package com.hussein.jana.core.network
+
+/**
+ * Authenticated (bearer) backend paths, exactly as published in Swagger (`/v3/api-docs`).
+ * Absolute from the server root and including `/api/v1`, like [AuthEndpoints]. None of these
+ * are public, so [AuthEndpoints.isPublicPath] must keep returning false for them.
+ */
+object ApiEndpoints {
+    private const val API = "/api/v1"
+
+    /** `GET` paged [BookingResponse]: lessons the student is booked on. Query: `page`, `size`. */
+    const val MY_LESSONS = "$API/students/me/lessons"
+
+    /** `GET` paged bookings of the student, including past ones. Query: `page`, `size`. */
+    const val MY_BOOKINGS = "$API/students/me/bookings"
+
+    /** `GET` teachers the student is enrolled with. */
+    const val ENROLLED_TEACHERS = "$API/enrollment/teachers"
+
+    fun lesson(id: String) = "$API/lessons/$id"
+    fun lessonZoomJoin(id: String) = "$API/lessons/$id/zoom/join"
+    fun lessonFiles(id: String) = "$API/lessons/$id/files"
+    fun lessonMaterials(id: String) = "$API/lessons/$id/materials"
+    fun teacher(teacherProfileId: String) = "$API/teachers/$teacherProfileId"
+    fun teacherExams(teacherProfileId: String) = "$API/teachers/$teacherProfileId/exams"
+}

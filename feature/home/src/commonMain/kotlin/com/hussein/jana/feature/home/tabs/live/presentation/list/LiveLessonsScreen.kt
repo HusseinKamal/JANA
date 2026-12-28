@@ -1,44 +1,38 @@
 package com.hussein.jana.feature.home.tabs.live.presentation.list
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import com.hussein.jana.core.designsystem.JanaEmptyState
+import com.hussein.jana.core.designsystem.JanaErrorState
 import com.hussein.jana.core.designsystem.JanaInnerTabRow
+import com.hussein.jana.core.designsystem.JanaLoadingState
 import com.hussein.jana.core.designsystem.JanaSectionHeader
 import com.hussein.jana.core.designsystem.Res
-import com.hussein.jana.core.designsystem.ScholarlyTeal
 import com.hussein.jana.core.designsystem.btn_retry
 import com.hussein.jana.core.designsystem.live_calendar_sync_failed
-import com.hussein.jana.core.designsystem.live_error_load_failed
-import com.hussein.jana.core.designsystem.live_error_retry
+import com.hussein.jana.core.designsystem.live_next_sessions_title
 import com.hussein.jana.core.designsystem.live_no_next
 import com.hussein.jana.core.designsystem.live_no_previous
 import com.hussein.jana.core.designsystem.live_no_upcoming
-import com.hussein.jana.core.designsystem.live_next_sessions_title
-import com.hussein.jana.core.designsystem.live_no_zoom_link
 import com.hussein.jana.core.designsystem.live_previous_title
 import com.hussein.jana.core.designsystem.live_sync_success
 import com.hussein.jana.core.designsystem.live_tab_next
@@ -46,6 +40,9 @@ import com.hussein.jana.core.designsystem.live_tab_previous
 import com.hussein.jana.core.designsystem.live_tab_upcoming
 import com.hussein.jana.core.designsystem.live_upcoming_title
 import com.hussein.jana.core.designsystem.openZoomUrl
+import com.hussein.jana.core.designsystem.paging.LazyPagingItems
+import com.hussein.jana.core.designsystem.paging.collectAsLazyPagingItems
+import com.hussein.jana.core.designsystem.paging.janaPagingFooter
 import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
@@ -53,6 +50,8 @@ import com.hussein.jana.feature.home.tabs.live.presentation.list.components.Cale
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.NextLessonItem
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.PreviousLessonItem
 import com.hussein.jana.feature.home.tabs.live.presentation.list.components.UpcomingLessonCard
+import com.hussein.jana.feature.home.tabs.live.presentation.liveErrorRes
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -66,36 +65,40 @@ fun LiveLessonsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val upcoming = viewModel.upcomingPaging.collectAsLazyPagingItems()
+    val previous = viewModel.previousPaging.collectAsLazyPagingItems()
 
-    // Resolve all localised strings up-front so the LaunchedEffect is clean.
-    val syncSuccessTemplate = stringResource(Res.string.live_sync_success)
-    val noZoomLinkMsg = stringResource(Res.string.live_no_zoom_link)
-    val calendarSyncFailedMsg = stringResource(Res.string.live_calendar_sync_failed)
+    // Calendar sync uses the lessons that are actually loaded (soonest first).
+    LaunchedEffect(upcoming.itemCount) {
+        viewModel.onIntent(
+            LiveLessonsIntent.CalendarLessonsLoaded(upcoming.itemSnapshotList().items),
+        )
+    }
 
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is LiveLessonsEffect.OpenZoomUrl ->
-                    openZoomUrl(effect.url)
+                is LiveLessonsEffect.OpenZoomUrl -> openZoomUrl(effect.url)
                 is LiveLessonsEffect.NavigateToDetail ->
                     navigator.navigate(HomeRoute.LessonDetail(effect.lessonId))
-                is LiveLessonsEffect.ShowSnackbar ->
-                    snackbarHostState.showSnackbar(effect.message)
                 is LiveLessonsEffect.SyncCalendarSuccess -> {
-                    val msg = syncSuccessTemplate.replace("%1\$d", effect.count.toString())
-                    snackbarHostState.showSnackbar(msg)
+                    val template = getString(Res.string.live_sync_success)
+                    snackbarHostState.showSnackbar(template.replace("%1\$d", effect.count.toString()))
                 }
-                // Finding 1: typed effects resolved to string resources here, not in ViewModel
-                LiveLessonsEffect.ShowNoZoomLink ->
-                    snackbarHostState.showSnackbar(noZoomLinkMsg)
+                is LiveLessonsEffect.ShowZoomError ->
+                    snackbarHostState.showSnackbar(
+                        getString(liveErrorRes(effect.error, forZoomJoin = true)),
+                    )
                 LiveLessonsEffect.ShowCalendarSyncFailed ->
-                    snackbarHostState.showSnackbar(calendarSyncFailedMsg)
+                    snackbarHostState.showSnackbar(getString(Res.string.live_calendar_sync_failed))
             }
         }
     }
 
     LiveLessonsContent(
         state = state,
+        upcoming = upcoming,
+        previous = previous,
         snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
     )
@@ -103,9 +106,12 @@ fun LiveLessonsScreen(
 
 // ── Stateless content ─────────────────────────────────────────────────────────
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LiveLessonsContent(
     state: LiveLessonsUiState,
+    upcoming: LazyPagingItems<LiveLesson>,
+    previous: LazyPagingItems<LiveLesson>,
     snackbarHostState: SnackbarHostState,
     onIntent: (LiveLessonsIntent) -> Unit,
 ) {
@@ -115,9 +121,8 @@ fun LiveLessonsContent(
         stringResource(Res.string.live_tab_previous),
     )
     val selectedIndex = state.selectedTab.ordinal
-    val retryLabel = stringResource(Res.string.btn_retry)
-    val errorLoadFailed = stringResource(Res.string.live_error_load_failed)
-    val errorRetry = stringResource(Res.string.live_error_retry)
+    val active = if (state.selectedTab == LiveTab.PREVIOUS) previous else upcoming
+    val isRefreshing = active.loadState.refresh is LoadState.Loading && active.itemCount > 0
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -136,58 +141,61 @@ fun LiveLessonsContent(
                     onIntent(LiveLessonsIntent.TabSelected(LiveTab.entries[idx]))
                 },
             )
-
-            when {
-                state.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(color = ScholarlyTeal)
-                    }
-                }
-                // Finding 3/4: full failure — all data empty + error set
-                state.error != null &&
-                    state.upcomingLesson == null &&
-                    state.nextLessons.isEmpty() &&
-                    state.previousLessons.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = errorRetry,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            TextButton(onClick = { onIntent(LiveLessonsIntent.LoadLessons) }) {
-                                Text(text = retryLabel)
-                            }
-                        }
-                    }
-                }
-                else -> {
-                    when (state.selectedTab) {
-                        LiveTab.UPCOMING -> UpcomingTab(
-                            upcomingLesson = state.upcomingLesson,
-                            isCalendarSynced = state.isCalendarSynced,
-                            onIntent = onIntent,
-                        )
-                        LiveTab.NEXT -> NextTab(
-                            lessons = state.nextLessons,
-                            hasPartialError = state.error != null,
-                            onIntent = onIntent,
-                        )
-                        LiveTab.PREVIOUS -> PreviousTab(
-                            lessons = state.previousLessons,
-                            hasPartialError = state.error != null,
-                            onIntent = onIntent,
-                        )
-                    }
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = { active.refresh() },
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                when (state.selectedTab) {
+                    LiveTab.UPCOMING -> UpcomingTab(
+                        items = upcoming,
+                        isCalendarSynced = state.isCalendarSynced,
+                        isJoining = state.isJoining,
+                        onIntent = onIntent,
+                    )
+                    LiveTab.NEXT -> NextTab(items = upcoming, onIntent = onIntent)
+                    LiveTab.PREVIOUS -> PreviousTab(items = previous, onIntent = onIntent)
                 }
             }
+        }
+    }
+}
+
+private val ListPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
+
+/**
+ * Refresh-state rows shared by the three tabs. Returns true when the list has nothing to show
+ * and a full-page state (loading / error / empty) was emitted instead.
+ */
+private fun <T : Any> LazyListScope.emptyOrFailedState(
+    items: LazyPagingItems<T>,
+    visibleCount: Int,
+    emptyMessage: @Composable () -> String,
+): Boolean {
+    val refresh = items.loadState.refresh
+    val append = items.loadState.append
+    return when {
+        visibleCount > 0 -> false
+        refresh is LoadState.Loading -> {
+            item(key = "state_loading") { JanaLoadingState() }
+            true
+        }
+        refresh is LoadState.Error -> {
+            item(key = "state_error") {
+                JanaErrorState(
+                    message = stringResource(liveErrorRes(refresh.error)),
+                    retryLabel = stringResource(Res.string.btn_retry),
+                    onRetry = { items.retry() },
+                )
+            }
+            true
+        }
+        // Nothing visible but more pages may exist: the append footer covers it.
+        append is LoadState.NotLoading && !append.endOfPaginationReached -> true
+        append is LoadState.Loading || append is LoadState.Error -> false
+        else -> {
+            item(key = "state_empty") { JanaEmptyState(message = emptyMessage()) }
+            true
         }
     }
 }
@@ -196,99 +204,76 @@ fun LiveLessonsContent(
 
 @Composable
 private fun UpcomingTab(
-    upcomingLesson: LiveLesson?,
+    items: LazyPagingItems<LiveLesson>,
     isCalendarSynced: Boolean,
+    isJoining: Boolean,
     onIntent: (LiveLessonsIntent) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+        contentPadding = ListPadding,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
+        item(key = "header") {
             JanaSectionHeader(title = stringResource(Res.string.live_upcoming_title))
         }
-
-        if (upcomingLesson != null) {
-            item {
+        // Hero = first loaded item (the soonest lesson). Reading index 0 also tells paging
+        // that the list is short, so the next page is requested when fewer than ~5 items exist.
+        val hero = if (items.itemCount > 0) items[0] else null
+        val shown = emptyOrFailedState(items, visibleCount = if (hero != null) 1 else 0) {
+            stringResource(Res.string.live_no_upcoming)
+        }
+        if (hero != null) {
+            item(key = "hero_${hero.id}") {
                 UpcomingLessonCard(
-                    lesson = upcomingLesson,
-                    onLessonClick = {
-                        onIntent(LiveLessonsIntent.OpenLessonDetail(upcomingLesson.id))
-                    },
-                    onJoinZoomClick = {
-                        onIntent(
-                            LiveLessonsIntent.JoinZoom(
-                                lessonId = upcomingLesson.id,
-                                url = upcomingLesson.zoomUrl,
-                            )
-                        )
-                    },
-                )
-            }
-        } else {
-            item {
-                Text(
-                    text = stringResource(Res.string.live_no_upcoming),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lesson = hero,
+                    isJoining = isJoining,
+                    onLessonClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(hero.id)) },
+                    onJoinZoomClick = { onIntent(LiveLessonsIntent.JoinZoom(hero.id)) },
                 )
             }
         }
-
-        item {
-            CalendarSyncCard(
-                isSynced = isCalendarSynced,
-                onSyncClick = { onIntent(LiveLessonsIntent.SyncCalendarClicked) },
-            )
+        if (!shown || hero != null) {
+            item(key = "calendar_sync") {
+                CalendarSyncCard(
+                    isSynced = isCalendarSynced,
+                    onSyncClick = { onIntent(LiveLessonsIntent.SyncCalendarClicked) },
+                )
+            }
         }
     }
 }
 
 // ── Next tab ──────────────────────────────────────────────────────────────────
 
+/** Same flow as the hero; index 0 is the hero, so the list starts at index 1. */
 @Composable
 private fun NextTab(
-    lessons: List<LiveLesson>,
-    hasPartialError: Boolean,
+    items: LazyPagingItems<LiveLesson>,
     onIntent: (LiveLessonsIntent) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+        contentPadding = ListPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
+        item(key = "header") {
             JanaSectionHeader(title = stringResource(Res.string.live_next_sessions_title))
         }
-
-        if (lessons.isEmpty()) {
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                // Finding 4: distinguish empty-because-failed from genuinely empty
-                val emptyText = if (hasPartialError) {
-                    stringResource(Res.string.live_error_load_failed)
-                } else {
-                    stringResource(Res.string.live_no_next)
-                }
-                Text(
-                    text = emptyText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (hasPartialError) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-        } else {
-            items(lessons, key = { it.id }) { lesson ->
+        val count = (items.itemCount - 1).coerceAtLeast(0)
+        emptyOrFailedState(items, visibleCount = count) { stringResource(Res.string.live_no_next) }
+        items(
+            count = count,
+            key = { index -> items.peek(index + 1)?.id ?: "placeholder_$index" },
+        ) { index ->
+            items[index + 1]?.let { lesson ->
                 NextLessonItem(
                     lesson = lesson,
                     onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id)) },
                 )
             }
         }
+        janaPagingFooter(appendState = items.loadState.append, onRetry = { items.retry() })
     }
 }
 
@@ -296,45 +281,31 @@ private fun NextTab(
 
 @Composable
 private fun PreviousTab(
-    lessons: List<LiveLesson>,
-    hasPartialError: Boolean,
+    items: LazyPagingItems<LiveLesson>,
     onIntent: (LiveLessonsIntent) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+        contentPadding = ListPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
+        item(key = "header") {
             JanaSectionHeader(title = stringResource(Res.string.live_previous_title))
         }
-
-        if (lessons.isEmpty()) {
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                // Finding 4: distinguish empty-because-failed from genuinely empty
-                val emptyText = if (hasPartialError) {
-                    stringResource(Res.string.live_error_load_failed)
-                } else {
-                    stringResource(Res.string.live_no_previous)
-                }
-                Text(
-                    text = emptyText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (hasPartialError) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-        } else {
-            items(lessons, key = { it.id }) { lesson ->
+        emptyOrFailedState(items, visibleCount = items.itemCount) {
+            stringResource(Res.string.live_no_previous)
+        }
+        items(
+            count = items.itemCount,
+            key = { index -> items.peek(index)?.id ?: "placeholder_$index" },
+        ) { index ->
+            items[index]?.let { lesson ->
                 PreviousLessonItem(
                     lesson = lesson,
                     onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id)) },
                 )
             }
         }
+        janaPagingFooter(appendState = items.loadState.append, onRetry = { items.retry() })
     }
 }

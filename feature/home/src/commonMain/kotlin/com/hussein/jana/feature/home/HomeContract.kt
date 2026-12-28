@@ -17,10 +17,10 @@ data class HomeState(
      * Name of the teacher whose platform the student is logged in to.
      * Shown in the Live tab title as "Jana (<teacherName>)".
      * Empty means unknown; the title then falls back to "Jana".
-     * TODO: load from active teacher context (DataStore / GetActivePlatformUseCase)
+     * Loaded from GET /enrollment/teachers by [HomeViewModel].
      */
     val teacherName: String = "",
-    /** TODO: load from active teacher context together with teacherName. */
+    /** The backend has no gender field, so this stays UNKNOWN. */
     val teacherGender: TeacherGender = TeacherGender.UNKNOWN,
     /** Subject the teacher teaches, e.g. "Mathematics". Blank hides it in the title. */
     val teacherSubject: String = "",

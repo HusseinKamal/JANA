@@ -33,11 +33,11 @@ private suspend fun HttpRequestBuilder.toCurl(tokenStore: BearerTokenStore): Str
     headers.entries().forEach { (name, values) -> sent[name] = values.joinToString(", ") }
 
     val content = body as? OutgoingContent
-    content?.contentType?.let { sent.putIfAbsent(HttpHeaders.ContentType, it.toString()) }
+    content?.contentType?.let { sent.getOrPut(HttpHeaders.ContentType) { it.toString() } }
 
     // The Auth plugin adds the bearer token later in the pipeline; mirror its rule here.
     if (!AuthEndpoints.isPublicPath(url.encodedPath)) {
-        tokenStore.accessToken()?.let { sent.putIfAbsent(HttpHeaders.Authorization, "Bearer $it") }
+        tokenStore.accessToken()?.let { sent.getOrPut(HttpHeaders.Authorization) { "Bearer $it" } }
     }
 
     sent.forEach { (name, value) -> parts += "-H ${"$name: $value".shellQuote()}" }

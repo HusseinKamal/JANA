@@ -26,6 +26,7 @@ import com.hussein.jana.core.designsystem.JanaStatusChip
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.live_status_ended
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
+import com.hussein.jana.feature.home.tabs.live.presentation.lessonScheduleText
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -63,7 +64,7 @@ fun PreviousLessonItem(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 JanaDateTimeLabel(
-                    formattedDateTime = "${lesson.dateText} • ${lesson.timeText}",
+                    formattedDateTime = lessonScheduleText(lesson),
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 JanaStatusChip(

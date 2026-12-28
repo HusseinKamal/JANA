@@ -1,6 +1,6 @@
 package com.hussein.jana.feature.home.tabs.profile.domain.usecase
 
-import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLessonsSnapshotUseCase
 import com.hussein.jana.feature.home.tabs.profile.domain.model.CourseProgress
 import com.hussein.jana.feature.home.tabs.profile.domain.model.LearningProgress
 import kotlinx.coroutines.async
@@ -12,13 +12,13 @@ import kotlinx.coroutines.coroutineScope
  *
  * - Lessons: per course from [Course.completedLessons] / [Course.totalLessons].
  * - Exams: completed lessons that have an exam (no per-student exam results exist yet).
- * - Attended live lessons: number of previous live lessons, or null when that call fails.
+ * - Attended live lessons: number of previous live lessons in the first page (up to 20), or null when that call fails.
  *
  * TODO: replace with GET /api/v1/me/progress once the backend exposes real progress data.
  */
 class GetLearningProgressUseCase(
     private val getSyllabus: GetSyllabusUseCase,
-    private val getPreviousLiveLessons: GetPreviousLiveLessonsUseCase,
+    private val getPreviousLiveLessons: GetPreviousLessonsSnapshotUseCase,
 ) {
     suspend operator fun invoke(): Result<LearningProgress> = coroutineScope {
         val previousLessons = async { getPreviousLiveLessons() }

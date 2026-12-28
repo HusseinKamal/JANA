@@ -572,4 +572,6 @@
     <string name="live_error_server">مشكلة في الخادم</string>
     <string name="live_error_network">تعذّر الاتصال بالخادم</string>
     <string name="live_error_unknown">حدث خطأ ما</string>
+    <string name="lesson_files_load_failed">تعذّر تحميل الملفات</string>
+    <string name="lesson_exams_load_failed">تعذّر تحميل الامتحانات</string>
 </resources>

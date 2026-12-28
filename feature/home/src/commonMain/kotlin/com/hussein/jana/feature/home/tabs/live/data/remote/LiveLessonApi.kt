@@ -1,19 +1,39 @@
 package com.hussein.jana.feature.home.tabs.live.data.remote
 
-import com.hussein.jana.feature.home.tabs.live.data.remote.dto.LessonExamDto
+import com.hussein.jana.core.network.ApiEndpoints
+import com.hussein.jana.feature.home.tabs.live.data.remote.dto.BookingPageDto
+import com.hussein.jana.feature.home.tabs.live.data.remote.dto.ExamSummaryDto
 import com.hussein.jana.feature.home.tabs.live.data.remote.dto.LessonFileDto
-import com.hussein.jana.feature.home.tabs.live.data.remote.dto.LiveLessonDto
+import com.hussein.jana.feature.home.tabs.live.data.remote.dto.LessonResponseDto
+import com.hussein.jana.feature.home.tabs.live.data.remote.dto.ZoomJoinDto
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 
-class LiveLessonApi {
-    // TODO: replace with real API call
-    suspend fun getUpcomingLessons(): List<LiveLessonDto> = emptyList()
+/** Live-tab endpoints. Throws Ktor exceptions on non-2xx (the client uses expectSuccess = true). */
+class LiveLessonApi(private val httpClient: HttpClient) {
+    suspend fun getMyLessons(page: Int, size: Int): BookingPageDto =
+        httpClient.get(ApiEndpoints.MY_LESSONS) {
+            parameter("page", page)
+            parameter("size", size)
+        }.body()
 
-    // TODO: replace with real API call
-    suspend fun getNextLessons(): List<LiveLessonDto> = emptyList()
+    suspend fun getMyBookings(page: Int, size: Int): BookingPageDto =
+        httpClient.get(ApiEndpoints.MY_BOOKINGS) {
+            parameter("page", page)
+            parameter("size", size)
+        }.body()
 
-    // TODO: replace with real API call
-    suspend fun getLessonFiles(lessonId: String): List<LessonFileDto> = emptyList()
+    suspend fun getLesson(lessonId: String): LessonResponseDto =
+        httpClient.get(ApiEndpoints.lesson(lessonId)).body()
 
-    // TODO: replace with real API call
-    suspend fun getLessonExams(lessonId: String): List<LessonExamDto> = emptyList()
+    suspend fun getZoomJoin(lessonId: String): ZoomJoinDto =
+        httpClient.get(ApiEndpoints.lessonZoomJoin(lessonId)).body()
+
+    suspend fun getLessonFiles(lessonId: String): List<LessonFileDto> =
+        httpClient.get(ApiEndpoints.lessonFiles(lessonId)).body()
+
+    suspend fun getTeacherExams(teacherProfileId: String): List<ExamSummaryDto> =
+        httpClient.get(ApiEndpoints.teacherExams(teacherProfileId)).body()
 }

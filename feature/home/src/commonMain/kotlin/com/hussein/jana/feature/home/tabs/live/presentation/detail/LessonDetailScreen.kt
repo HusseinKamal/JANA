@@ -29,11 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hussein.jana.core.designsystem.JanaErrorState
 import com.hussein.jana.core.designsystem.JanaSectionHeader
+import com.hussein.jana.core.designsystem.btn_retry
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.ScholarlyTeal
 import com.hussein.jana.core.designsystem.lesson_detail_title
 import com.hussein.jana.core.designsystem.lesson_exam_coming_soon
+import com.hussein.jana.core.designsystem.lesson_exams_load_failed
+import com.hussein.jana.core.designsystem.lesson_files_load_failed
 import com.hussein.jana.core.designsystem.lesson_exams_title
 import com.hussein.jana.core.designsystem.lesson_files_title
 import com.hussein.jana.core.designsystem.lesson_no_exams
@@ -45,6 +49,8 @@ import com.hussein.jana.core.navigation.HomeRoute
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonExamCard
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonFileItem
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonInfoHeader
+import com.hussein.jana.feature.home.tabs.live.presentation.liveErrorRes
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -73,13 +79,14 @@ fun LessonDetailScreen(
                     navigator.navigate(HomeRoute.ExamInstructions(effect.examId))
                 }
                 is LessonDetailEffect.ShowError -> {
-                    snackbarHostState.showSnackbar(effect.message)
+                    snackbarHostState.showSnackbar(getString(liveErrorRes(effect.error)))
                 }
             }
         }
     }
 
     LessonDetailContent(
+        lessonId = lessonId,
         state = state,
         snackbarHostState = snackbarHostState,
         onBack = onBack,
@@ -90,6 +97,7 @@ fun LessonDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LessonDetailContent(
+    lessonId: String,
     state: LessonDetailUiState,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
@@ -132,6 +140,15 @@ fun LessonDetailContent(
             ) {
                 CircularProgressIndicator(color = ScholarlyTeal)
             }
+        } else if (state.lesson == null) {
+            JanaErrorState(
+                message = stringResource(liveErrorRes(state.error)),
+                retryLabel = stringResource(Res.string.btn_retry),
+                onRetry = { onIntent(LessonDetailIntent.LoadDetail(lessonId)) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            )
         } else if (state.lesson != null) {
             LazyColumn(
                 modifier = Modifier
@@ -148,7 +165,15 @@ fun LessonDetailContent(
                     JanaSectionHeader(title = stringResource(Res.string.lesson_files_title))
                 }
 
-                if (state.files.isEmpty()) {
+                if (state.filesFailed) {
+                    item {
+                        JanaErrorState(
+                            message = stringResource(Res.string.lesson_files_load_failed),
+                            retryLabel = stringResource(Res.string.btn_retry),
+                            onRetry = { onIntent(LessonDetailIntent.LoadDetail(lessonId)) },
+                        )
+                    }
+                } else if (state.files.isEmpty()) {
                     item {
                         Text(
                             text = stringResource(Res.string.lesson_no_files),
@@ -170,7 +195,15 @@ fun LessonDetailContent(
                     JanaSectionHeader(title = stringResource(Res.string.lesson_exams_title))
                 }
 
-                if (state.exams.isEmpty()) {
+                if (state.examsFailed) {
+                    item {
+                        JanaErrorState(
+                            message = stringResource(Res.string.lesson_exams_load_failed),
+                            retryLabel = stringResource(Res.string.btn_retry),
+                            onRetry = { onIntent(LessonDetailIntent.LoadDetail(lessonId)) },
+                        )
+                    }
+                } else if (state.exams.isEmpty()) {
                     item {
                         Text(
                             text = stringResource(Res.string.lesson_no_exams),
