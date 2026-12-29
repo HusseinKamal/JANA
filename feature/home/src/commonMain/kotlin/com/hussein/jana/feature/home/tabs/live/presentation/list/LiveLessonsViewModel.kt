@@ -7,6 +7,7 @@ import com.hussein.jana.core.common.mvi.BaseMviViewModel
 import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.CancelBookingUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLessonsUseCase
@@ -29,6 +30,7 @@ class LiveLessonsViewModel(
     private val getZoomJoinInfo: GetZoomJoinInfoUseCase,
     private val syncCalendar: SyncCalendarUseCase,
     private val getLessonDetails: GetLessonDetailsUseCase,
+    private val cancelBooking: CancelBookingUseCase,
 ) : BaseMviViewModel<LiveLessonsUiState, LiveLessonsIntent, LiveLessonsEffect>(
     LiveLessonsUiState(),
 ) {
@@ -50,6 +52,33 @@ class LiveLessonsViewModel(
             setState { copy(calendarLessons = intent.lessons) }
         is LiveLessonsIntent.HeroShown -> loadHeroStatus(intent.lessonId)
         LiveLessonsIntent.SyncCalendarClicked -> handleSyncCalendar()
+        is LiveLessonsIntent.CancelLessonClicked -> requestCancel(intent.lesson)
+        LiveLessonsIntent.CancelLessonConfirmed -> confirmCancel()
+        LiveLessonsIntent.CancelLessonDismissed -> dismissCancel()
+    }
+
+    /** Opens the confirmation dialog. A lesson without a booking id cannot be cancelled. */
+    private fun requestCancel(lesson: LiveLesson) {
+        if (lesson.bookingId.isBlank() || currentState().isCancelling) return
+        setState { copy(cancelTarget = lesson) }
+    }
+
+    /** The dialog cannot be closed while the request runs. */
+    private fun dismissCancel() {
+        if (currentState().isCancelling) return
+        setState { copy(cancelTarget = null) }
+    }
+
+    private fun confirmCancel() {
+        val target = currentState().cancelTarget ?: return
+        if (currentState().isCancelling) return
+        setState { copy(isCancelling = true) }
+        viewModelScope.launch {
+            cancelBooking(target.bookingId)
+                .onSuccess { sendEffect(LiveLessonsEffect.LessonCancelled) }
+                .onFailure { sendEffect(LiveLessonsEffect.ShowCancelError(it as? LiveError ?: LiveError.Unknown)) }
+            setState { copy(cancelTarget = null, isCancelling = false) }
+        }
     }
 
     private fun loadHeroStatus(lessonId: String) {

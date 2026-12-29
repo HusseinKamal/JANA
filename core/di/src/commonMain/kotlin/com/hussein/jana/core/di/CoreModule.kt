@@ -7,6 +7,7 @@ import com.hussein.jana.core.datastore.createDataStore
 import com.hussein.jana.core.database.createDatabase
 import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.network.BearerTokenStore
+import com.hussein.jana.core.network.TokenRefresher
 import com.hussein.jana.core.network.createHttpClient
 import com.hussein.jana.core.session.SessionManager
 import com.hussein.jana.core.session.SessionManagerImpl
@@ -17,7 +18,8 @@ import kotlinx.coroutines.SupervisorJob
 import org.koin.dsl.module
 
 val coreModule = module {
-    single { createHttpClient(get()) }
+    single { TokenRefresher(get()) }
+    single { createHttpClient(get(), get()) }
     single { AppNavigator() }
     single { createDatabase() }
     single { createDataStore() }

@@ -107,6 +107,9 @@ class LiveLessonRepositoryImpl(
         liveCatching { api.getZoomJoin(lessonId).toDomain() }
 
     /** `/lessons/{id}/files`. `/materials` is a different (teacher uploads) resource, see notes. */
+    override suspend fun cancelBooking(bookingId: String): Result<Unit> =
+        liveCatching { api.cancelBooking(bookingId) }
+
     override suspend fun getLessonFiles(lessonId: String): Result<List<LessonFile>> =
         liveCatching { api.getLessonFiles(lessonId).map { it.toDomain() } }
 

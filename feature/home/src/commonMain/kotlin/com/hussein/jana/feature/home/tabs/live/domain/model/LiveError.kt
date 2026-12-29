@@ -6,6 +6,9 @@ sealed class LiveError(message: String) : Exception(message) {
     data object Unauthorized : LiveError("Unauthorized")
     /** 403, e.g. the student is not booked on the lesson. */
     data object Forbidden : LiveError("Forbidden")
+    /** 400, 409 or 422: the server's rules refuse the request, e.g. a lesson that cannot be cancelled any more. */
+    data object Rejected : LiveError("Rejected")
+
     /** 404, e.g. no Zoom meeting exists for the lesson yet. */
     data object NotFound : LiveError("Not found")
     /** No connection, timeout or I/O failure. */

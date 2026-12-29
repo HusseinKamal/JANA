@@ -3,6 +3,7 @@ package com.hussein.jana.feature.home.tabs.live.di
 import com.hussein.jana.feature.home.tabs.live.data.remote.LiveLessonApi
 import com.hussein.jana.feature.home.tabs.live.data.repository.LiveLessonRepositoryImpl
 import com.hussein.jana.feature.home.tabs.live.domain.repository.LiveLessonRepository
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.CancelBookingUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonExamsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonFilesUseCase
@@ -31,7 +32,8 @@ val liveLessonsModule = module {
     factoryOf(::GetLessonFilesUseCase)
     factoryOf(::GetLessonExamsUseCase)
     factoryOf(::SyncCalendarUseCase)
-    viewModel { LiveLessonsViewModel(get(), get(), get(), get(), get()) }
+    factoryOf(::CancelBookingUseCase)
+    viewModel { LiveLessonsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { (lessonId: String) -> LessonDetailViewModel(lessonId, get(), get(), get()) }
     viewModel { (title: String, url: String, fileType: String) ->
         FilePreviewViewModel(initialTitle = title, initialUrl = url, initialFileType = fileType)

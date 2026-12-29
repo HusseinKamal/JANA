@@ -30,6 +30,9 @@ object ApiEndpoints {
      */
     const val MY_STUDENT_PROFILE = "$API/students/me"
 
+    /** `POST` cancels the student's own CONFIRMED booking (student only). The id is the booking id. */
+    fun bookingCancel(bookingId: String) = "$API/bookings/$bookingId/cancel"
+
     fun lesson(id: String) = "$API/lessons/$id"
     fun lessonZoomJoin(id: String) = "$API/lessons/$id/zoom/join"
     fun lessonFiles(id: String) = "$API/lessons/$id/files"

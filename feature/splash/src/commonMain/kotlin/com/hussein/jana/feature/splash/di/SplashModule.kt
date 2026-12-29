@@ -8,6 +8,6 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val splashModule = module {
-    viewModel { SplashViewModel(tokenRepository = get()) }
+    viewModel { SplashViewModel(tokenRepository = get(), tokenRefresher = get()) }
     single<FeatureEntryProvider>(named("SplashEntryProvider")) { SplashEntryProvider() }
 }

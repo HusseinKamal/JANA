@@ -580,4 +580,15 @@
     <string name="live_error_unknown">حدث خطأ ما</string>
     <string name="lesson_files_load_failed">تعذّر تحميل الملفات</string>
     <string name="lesson_exams_load_failed">تعذّر تحميل الامتحانات</string>
+
+    <!-- Live – cancel a booked lesson -->
+    <string name="live_cancel_lesson">إلغاء الدرس</string>
+    <string name="live_cancel_confirm_title">إلغاء هذا الدرس؟</string>
+    <string name="live_cancel_confirm_message">سيتم إلغاء حجزك في %1$s.</string>
+    <string name="live_cancel_confirm_yes">نعم، إلغاء</string>
+    <string name="live_cancel_confirm_no">الإبقاء على الدرس</string>
+    <string name="live_cancel_success">تم إلغاء الدرس</string>
+    <string name="live_cancel_error_forbidden">لا يمكنك إلغاء هذا الحجز</string>
+    <string name="live_cancel_error_not_found">لم يعد هذا الحجز موجوداً</string>
+    <string name="live_cancel_error_rejected">لم يعد بالإمكان إلغاء هذا الدرس</string>
 </resources>

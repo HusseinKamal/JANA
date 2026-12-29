@@ -1,5 +1,11 @@
 package com.hussein.jana.feature.home.tabs.live.presentation.list.components
 
+import org.jetbrains.compose.resources.stringResource
+import com.hussein.jana.core.designsystem.Res
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import com.hussein.jana.core.designsystem.live_cancel_lesson
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +36,8 @@ fun NextLessonItem(
     lesson: LiveLesson,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Shows a "Cancel lesson" text button under the date when set. Null hides it. */
+    onCancelClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier
@@ -64,6 +72,20 @@ fun NextLessonItem(
                 JanaDateTimeLabel(
                     formattedDateTime = lessonScheduleText(lesson),
                 )
+                if (onCancelClick != null) {
+                    TextButton(
+                        onClick = onCancelClick,
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.live_cancel_lesson),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.width(8.dp))

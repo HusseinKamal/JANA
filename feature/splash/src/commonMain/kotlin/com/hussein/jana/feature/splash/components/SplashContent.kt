@@ -70,6 +70,8 @@ fun SplashContent(
     onGetStarted: () -> Unit,
     onSignIn: () -> Unit,
     modifier: Modifier = Modifier,
+    /** False for a returning, already signed-in student: the "I already have an account – Sign In" line is hidden. */
+    showSignIn: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -226,36 +228,39 @@ fun SplashContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        // Hidden for a student who is already signed in (the splash then goes straight to Home).
+        if (showSignIn) {
+            Spacer(modifier = Modifier.height(18.dp))
 
-        // ── Sign-in link row ──────────────────────────────────────────────────
-        val signInPrompt = stringResource(Res.string.splash_sign_in_prompt)
-        val signInLink = stringResource(Res.string.splash_sign_in_link)
-        val annotatedText = buildAnnotatedString {
-            withStyle(SpanStyle(color = OnSurfaceVariant)) {
-                append(signInPrompt)
+            // ── Sign-in link row ──────────────────────────────────────────────────
+            val signInPrompt = stringResource(Res.string.splash_sign_in_prompt)
+            val signInLink = stringResource(Res.string.splash_sign_in_link)
+            val annotatedText = buildAnnotatedString {
+                withStyle(SpanStyle(color = OnSurfaceVariant)) {
+                    append(signInPrompt)
+                }
+                append(" ")
+                withStyle(
+                    SpanStyle(
+                        color = AmberDark,
+                        fontWeight = FontWeight.SemiBold,
+                        textDecoration = TextDecoration.Underline,
+                    )
+                ) {
+                    append(signInLink)
+                }
             }
-            append(" ")
-            withStyle(
-                SpanStyle(
-                    color = AmberDark,
-                    fontWeight = FontWeight.SemiBold,
-                    textDecoration = TextDecoration.Underline,
-                )
-            ) {
-                append(signInLink)
-            }
+            Text(
+                text = annotatedText,
+                modifier = Modifier.clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                    onClick = onSignIn,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
         }
-        Text(
-            text = annotatedText,
-            modifier = Modifier.clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() },
-                onClick = onSignIn,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
 
         Spacer(modifier = Modifier.height(20.dp))
 

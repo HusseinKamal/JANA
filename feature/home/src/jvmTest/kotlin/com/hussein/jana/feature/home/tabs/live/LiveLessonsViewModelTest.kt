@@ -9,6 +9,7 @@ import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.model.ZoomJoinInfo
 import com.hussein.jana.feature.home.tabs.live.domain.repository.LiveLessonRepository
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.CancelBookingUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetPreviousLiveLessonsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetUpcomingLiveLessonsUseCase
@@ -71,6 +72,8 @@ class LiveLessonsViewModelTest {
             Result.success(emptyList())
         override suspend fun getLessonExams(lessonId: String): Result<List<LessonExam>> =
             Result.success(emptyList())
+        override suspend fun cancelBooking(bookingId: String): Result<Unit> = Result.success(Unit)
+
         override suspend fun syncCalendar(lessons: List<LiveLesson>): Result<CalendarSyncOutcome> =
             Result.success(CalendarSyncOutcome.Synced(added = 1, skipped = 0))
     }
@@ -91,6 +94,7 @@ class LiveLessonsViewModelTest {
         getZoomJoinInfo = GetZoomJoinInfoUseCase(fakeRepo),
         syncCalendar = SyncCalendarUseCase(fakeRepo),
         getLessonDetails = GetLessonDetailsUseCase(fakeRepo),
+        cancelBooking = CancelBookingUseCase(fakeRepo),
     )
 
     @Test

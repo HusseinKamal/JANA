@@ -5,7 +5,13 @@ enum class LessonStatus {
 }
 
 data class LiveLesson(
+    /** The lesson id. Detail, Zoom, files and exams all take this one. */
     val id: String,
+    /**
+     * The student's booking id, set for lessons that come from the bookings lists. Cancelling
+     * needs it. Blank for a lesson loaded from `GET /lessons/{id}`, which has no booking.
+     */
+    val bookingId: String = "",
     val subject: String,
     val title: String,
     val teacherName: String = "",

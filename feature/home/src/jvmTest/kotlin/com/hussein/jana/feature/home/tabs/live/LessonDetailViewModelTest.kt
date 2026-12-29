@@ -72,6 +72,8 @@ class LessonDetailViewModelTest {
         override suspend fun getLessonDetails(lessonId: String) = Result.success(fakeLesson)
         override suspend fun getLessonFiles(lessonId: String) = Result.success(listOf(fakeFile))
         override suspend fun getLessonExams(lessonId: String) = Result.success(listOf(fakeExam))
+        override suspend fun cancelBooking(bookingId: String) = Result.success(Unit)
+
         override suspend fun syncCalendar(lessons: List<LiveLesson>) =
             Result.success<CalendarSyncOutcome>(CalendarSyncOutcome.Synced(added = 1, skipped = 0))
     }

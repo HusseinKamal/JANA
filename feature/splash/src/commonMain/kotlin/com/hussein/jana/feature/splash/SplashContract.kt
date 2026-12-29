@@ -6,6 +6,8 @@ import com.hussein.jana.core.common.mvi.MviState
 
 data class SplashUiState(
     val isCheckingSession: Boolean = true,
+    /** True when a saved session exists. The splash then hides the "Sign In" link. */
+    val isLoggedIn: Boolean = false,
 ) : MviState
 
 sealed interface SplashIntent : MviIntent {

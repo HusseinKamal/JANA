@@ -26,4 +26,7 @@ interface LiveLessonRepository {
     suspend fun getLessonFiles(lessonId: String): Result<List<LessonFile>>
     suspend fun getLessonExams(lessonId: String): Result<List<LessonExam>>
     suspend fun syncCalendar(lessons: List<LiveLesson>): Result<CalendarSyncOutcome>
+
+    /** Cancels the student's own booking (`POST /bookings/{id}/cancel`). */
+    suspend fun cancelBooking(bookingId: String): Result<Unit>
 }

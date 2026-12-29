@@ -23,11 +23,17 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import com.hussein.jana.core.designsystem.JanaEmptyState
 import com.hussein.jana.core.designsystem.JanaErrorState
+import com.hussein.jana.core.designsystem.JanaConfirmDialog
 import com.hussein.jana.core.designsystem.JanaInnerTabRow
 import com.hussein.jana.core.designsystem.JanaLoadingState
 import com.hussein.jana.core.designsystem.JanaSectionHeader
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.btn_retry
+import com.hussein.jana.core.designsystem.live_cancel_confirm_message
+import com.hussein.jana.core.designsystem.live_cancel_confirm_no
+import com.hussein.jana.core.designsystem.live_cancel_confirm_title
+import com.hussein.jana.core.designsystem.live_cancel_confirm_yes
+import com.hussein.jana.core.designsystem.live_cancel_success
 import com.hussein.jana.core.designsystem.live_calendar_sync_failed
 import com.hussein.jana.core.designsystem.live_next_sessions_title
 import com.hussein.jana.core.designsystem.live_no_next
@@ -118,6 +124,15 @@ fun LiveLessonsScreen(
                     )
                 LiveLessonsEffect.ShowCalendarSyncFailed ->
                     snackbarHostState.showSnackbar(getString(Res.string.live_calendar_sync_failed))
+                LiveLessonsEffect.LessonCancelled -> {
+                    // The cancelled booking leaves the upcoming list; reload it from page 0.
+                    upcoming.refresh()
+                    snackbarHostState.showSnackbar(getString(Res.string.live_cancel_success))
+                }
+                is LiveLessonsEffect.ShowCancelError ->
+                    snackbarHostState.showSnackbar(
+                        getString(liveErrorRes(effect.error, forCancel = true)),
+                    )
             }
         }
     }
@@ -151,6 +166,18 @@ fun LiveLessonsContent(
     val active = if (state.selectedTab == LiveTab.PREVIOUS) previous else upcoming
     val isRefreshing = active.loadState.refresh is LoadState.Loading && active.itemCount > 0
 
+    state.cancelTarget?.let { lesson ->
+        JanaConfirmDialog(
+            title = stringResource(Res.string.live_cancel_confirm_title),
+            message = stringResource(Res.string.live_cancel_confirm_message, lesson.title),
+            confirmLabel = stringResource(Res.string.live_cancel_confirm_yes),
+            dismissLabel = stringResource(Res.string.live_cancel_confirm_no),
+            onConfirm = { onIntent(LiveLessonsIntent.CancelLessonConfirmed) },
+            onDismiss = { onIntent(LiveLessonsIntent.CancelLessonDismissed) },
+            isDestructive = true,
+            isConfirmLoading = state.isCancelling,
+        )
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         // Nested inside HomeScreen's Scaffold, which already handles system insets.
@@ -190,7 +217,19 @@ fun LiveLessonsContent(
     }
 }
 
-private val ListPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
+/**
+ * The "Cancel lesson" action for a lesson in the upcoming/next lists, or null when it cannot be
+ * cancelled: it has no booking id, or it has already started (the backend cancels only a
+ * CONFIRMED booking and the final decision stays with the server).
+ */
+private fun LiveLesson.cancelAction(onIntent: (LiveLessonsIntent) -> Unit): (() -> Unit)? =
+    if (bookingId.isNotBlank() && status == LessonStatus.UPCOMING) {
+        { onIntent(LiveLessonsIntent.CancelLessonClicked(this)) }
+    } else {
+        null
+    }
+
+private val ListPadding =PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
 
 /**
  * Refresh-state rows shared by the three tabs. Returns true when the list has nothing to show
@@ -268,6 +307,8 @@ private fun UpcomingTab(
                     isJoining = isJoining,
                     onLessonClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(hero.id)) },
                     onJoinZoomClick = { onIntent(LiveLessonsIntent.JoinZoom(hero.id)) },
+                    // Only a lesson that has not started can be cancelled.
+                    onCancelClick = hero.cancelAction(onIntent),
                 )
             }
         }
@@ -308,6 +349,7 @@ private fun NextTab(
                 NextLessonItem(
                     lesson = lesson,
                     onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id)) },
+                    onCancelClick = lesson.cancelAction(onIntent),
                 )
             }
         }

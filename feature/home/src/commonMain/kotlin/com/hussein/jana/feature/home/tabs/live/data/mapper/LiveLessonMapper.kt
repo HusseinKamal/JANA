@@ -48,8 +48,9 @@ internal fun BookingDto.toDomain(nowMs: Long = nowEpochMs()): LiveLesson {
         else -> LessonStatus.UPCOMING
     }
     return LiveLesson(
-        // The booking's own id is not used anywhere: every lesson call takes the lesson id.
+        // Detail, Zoom, files and exams take the lesson id; cancelling takes the booking id.
         id = lessonId,
+        bookingId = id,
         subject = subjectName,
         title = lessonTitle,
         teacherName = teacherName.orEmpty(),

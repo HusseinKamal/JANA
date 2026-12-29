@@ -2,6 +2,8 @@ package com.hussein.jana.feature.splash
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.hussein.jana.feature.splash.components.SplashContent
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -23,9 +25,11 @@ fun SplashFlow(
         }
     }
 
+    val state by viewModel.state.collectAsState()
     SplashScreen(
         onGetStarted = { viewModel.onIntent(SplashIntent.GetStartedClicked) },
         onSignIn = { viewModel.onIntent(SplashIntent.SignInClicked) },
+        showSignIn = !state.isLoggedIn,
     )
 }
 
@@ -33,6 +37,7 @@ fun SplashFlow(
 fun SplashScreen(
     onGetStarted: () -> Unit,
     onSignIn: () -> Unit,
+    showSignIn: Boolean = true,
 ) {
-    SplashContent(onGetStarted = onGetStarted, onSignIn = onSignIn)
+    SplashContent(onGetStarted = onGetStarted, onSignIn = onSignIn, showSignIn = showSignIn)
 }

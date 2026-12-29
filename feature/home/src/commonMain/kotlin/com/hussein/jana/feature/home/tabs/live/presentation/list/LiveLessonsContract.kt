@@ -25,6 +25,10 @@ data class LiveLessonsUiState(
      */
     val heroLessonId: String? = null,
     val heroStatus: LessonStatus? = null,
+    /** The lesson the student asked to cancel; while set, the confirmation dialog is shown. */
+    val cancelTarget: LiveLesson? = null,
+    /** True while the cancel request is running (the dialog shows a spinner and stays open). */
+    val isCancelling: Boolean = false,
 ) : MviState
 
 sealed interface LiveLessonsIntent : MviIntent {
@@ -35,7 +39,11 @@ sealed interface LiveLessonsIntent : MviIntent {
     /** The Screen reports the hero lesson so its backend status can be fetched once. */
     data class HeroShown(val lessonId: String) : LiveLessonsIntent
     data object SyncCalendarClicked : LiveLessonsIntent
-}
+
+    /** The student tapped "Cancel lesson": ask for confirmation first. */
+    data class CancelLessonClicked(val lesson: LiveLesson) : LiveLessonsIntent
+    data object CancelLessonConfirmed : LiveLessonsIntent
+    data object CancelLessonDismissed : LiveLessonsIntent}
 
 sealed interface LiveLessonsEffect : MviEffect {
     data class OpenZoomMeeting(val meetingNumber: Long, val joinUrl: String) : LiveLessonsEffect
@@ -50,6 +58,12 @@ sealed interface LiveLessonsEffect : MviEffect {
     data object ShowCalendarUnavailable : LiveLessonsEffect
     /** The Screen maps the typed error to a string resource. */
     data class ShowZoomError(val error: LiveError) : LiveLessonsEffect
+    /** The booking was cancelled; the Screen reloads the lists and shows a message. */
+    data object LessonCancelled : LiveLessonsEffect
+
+    /** Cancelling failed; the Screen maps the typed error to a string resource. */
+    data class ShowCancelError(val error: LiveError) : LiveLessonsEffect
+
     /** Emitted when the calendar sync operation fails. */
     data object ShowCalendarSyncFailed : LiveLessonsEffect
 }

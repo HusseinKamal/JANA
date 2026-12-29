@@ -27,7 +27,7 @@
     <string name="error_invalid_email">Please enter a valid email</string>
     <string name="error_weak_password">Password must be at least 8 characters</string>
     <string name="already_have_account">Already have an account? Sign In</string>
-    <string name="dont_have_account">Don\'t have an account? Register</string>
+    <string name="dont_have_account">Don't have an account? Register</string>
 
     <!-- Home -->
     <string name="home_title">Home</string>
@@ -112,7 +112,7 @@
     <string name="error_teacher_id_required">Teacher code is required</string>
     <string name="error_teacher_id_invalid">Enter a valid teacher code</string>
     <string name="error_teacher_not_found">No teacher platform was found for this code</string>
-    <string name="auth_error_teacher_not_approved">This teacher\'s platform is not open for students yet. Please try again later.</string>
+    <string name="auth_error_teacher_not_approved">This teacher's platform is not open for students yet. Please try again later.</string>
     <string name="error_password_required">Password is required</string>
     <string name="auth_error_invalid_credentials">Invalid email or password</string>
     <string name="auth_error_cannot_reach_server">Cannot reach the server. Check your connection and try again.</string>
@@ -201,7 +201,7 @@
     <string name="home_live_level_senior">HIGH SCHOOL SENIOR</string>
 
     <!-- Home – AI companion content -->
-    <string name="home_ai_message_default">Want to prepare for today\'s algebra session? Dr. Hassan usually begins with discriminant formulas and polynomial factoring.</string>
+    <string name="home_ai_message_default">Want to prepare for today's algebra session? Dr. Hassan usually begins with discriminant formulas and polynomial factoring.</string>
     <string name="home_ai_phrase_discriminant">discriminant formulas</string>
     <string name="home_ai_phrase_polynomial">polynomial factoring</string>
 
@@ -227,7 +227,7 @@
     <string name="teachers_how_bold1">Session Credits</string>
     <string name="teachers_how_desc_part2">" across any subject. Every reservation includes live HD Zoom mentoring, interactive breakout whiteboards, and personal "</string>
     <string name="teachers_how_bold2">AI companion</string>
-    <string name="teachers_how_desc_part3">" recaps synchronized with your teacher\'s curriculum."</string>
+    <string name="teachers_how_desc_part3">" recaps synchronized with your teacher's curriculum."</string>
     <string name="teachers_attendance_tracking">Real-time attendance tracking</string>
     <string name="teachers_learn_more">Learn more</string>
     <string name="teachers_no_results">No teachers found.\nTry a different search or filter.</string>
@@ -252,7 +252,7 @@
     <string name="ai_action_prep">Prep for Session</string>
     <string name="ai_action_prep_sub">Algebra &amp; Roots</string>
     <string name="ai_action_review">Review Notes</string>
-    <string name="ai_action_review_sub">Yesterday\'s Summary</string>
+    <string name="ai_action_review_sub">Yesterday's Summary</string>
     <string name="ai_action_socratic">Socratic 5-D</string>
     <string name="ai_action_socratic_sub">Conceptual Check</string>
     <string name="ai_action_exam">Exam Mode</string>
@@ -261,7 +261,7 @@
     <string name="ai_next_step_label">YOUR NEXT STEP</string>
     <string name="ai_session_looming">SESSION LOOMING • TODAY %1$s</string>
     <string name="ai_session_greeting">Hi %1$s 👋 You have a %2$s session with %3$s.</string>
-    <string name="ai_session_focus">Focus: %1$s. Let\'s prime your conceptual intuition beforehand.</string>
+    <string name="ai_session_focus">Focus: %1$s. Let's prime your conceptual intuition beforehand.</string>
     <string name="ai_typing_indicator">JANA AI is composing a reply</string>
     <!-- AI Chat – accessibility content descriptions -->
     <string name="input_mic_cd">Voice input</string>
@@ -572,12 +572,23 @@
     <string name="settings_title">App Settings</string>
     <string name="settings_notifications">Push Notifications</string>
     <!-- Paging / live lesson errors -->
-    <string name="paging_footer_error">Couldn\'t load more</string>
+    <string name="paging_footer_error">Couldn't load more</string>
     <string name="live_error_zoom_forbidden">You are not booked on this lesson</string>
-    <string name="live_error_zoom_not_found">Zoom link isn\'t available yet</string>
+    <string name="live_error_zoom_not_found">Zoom link isn't available yet</string>
     <string name="live_error_server">Server problem</string>
-    <string name="live_error_network">Can\'t reach server</string>
+    <string name="live_error_network">Can't reach server</string>
     <string name="live_error_unknown">Something went wrong</string>
-    <string name="lesson_files_load_failed">Couldn\'t load the files</string>
-    <string name="lesson_exams_load_failed">Couldn\'t load the exams</string>
+    <string name="lesson_files_load_failed">Couldn't load the files</string>
+    <string name="lesson_exams_load_failed">Couldn't load the exams</string>
+
+    <!-- Live – cancel a booked lesson -->
+    <string name="live_cancel_lesson">Cancel lesson</string>
+    <string name="live_cancel_confirm_title">Cancel this lesson?</string>
+    <string name="live_cancel_confirm_message">Your booking for %1$s will be cancelled.</string>
+    <string name="live_cancel_confirm_yes">Yes, cancel</string>
+    <string name="live_cancel_confirm_no">Keep lesson</string>
+    <string name="live_cancel_success">Lesson cancelled</string>
+    <string name="live_cancel_error_forbidden">You can't cancel this booking</string>
+    <string name="live_cancel_error_not_found">This booking no longer exists</string>
+    <string name="live_cancel_error_rejected">This lesson can no longer be cancelled</string>
 </resources>

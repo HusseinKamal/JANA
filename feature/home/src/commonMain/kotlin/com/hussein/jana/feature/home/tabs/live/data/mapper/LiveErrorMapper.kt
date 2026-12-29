@@ -21,6 +21,7 @@ fun Throwable.toLiveError(): LiveError = when (this) {
         401 -> LiveError.Unauthorized
         403 -> LiveError.Forbidden
         404 -> LiveError.NotFound
+        400, 409, 422 -> LiveError.Rejected
         in 500..599 -> LiveError.Server
         else -> LiveError.Unknown
     }

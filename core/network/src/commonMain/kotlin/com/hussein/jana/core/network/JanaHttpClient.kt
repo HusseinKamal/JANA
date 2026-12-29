@@ -1,9 +1,7 @@
 package com.hussein.jana.core.network
 
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.AuthCircuitBreaker
 import io.ktor.client.plugins.auth.authProvider
@@ -14,24 +12,24 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
+import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.client.statement.request
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
 /**
  * Shared HTTP client. Authenticated requests carry `Authorization: Bearer <access>` from
- * [tokenStore]. On a 401 the client refreshes once via [AuthEndpoints.REFRESH] and retries;
- * if the server rejects the refresh token, [BearerTokenStore.onRefreshFailed] ends the session.
- * Network failures during refresh keep the session so the user is not logged out offline.
+ * [tokenStore]. Tokens are refreshed by [refresher] in two ways: before a call, when the access
+ * token has expired (pre-flight), and after a 401 (the call is retried once). If the server
+ * rejects the refresh token, [BearerTokenStore.onRefreshFailed] ends the session; offline or
+ * server errors during refresh keep it, so the student is not logged out by an outage.
  */
-fun createHttpClient(tokenStore: BearerTokenStore): HttpClient = HttpClient(provideHttpClientEngine()) {
+fun createHttpClient(
+    tokenStore: BearerTokenStore,
+    refresher: TokenRefresher,
+): HttpClient = HttpClient(provideHttpClientEngine()) {
     expectSuccess = true
 
     install(ContentNegotiation) {
@@ -48,7 +46,9 @@ fun createHttpClient(tokenStore: BearerTokenStore): HttpClient = HttpClient(prov
         install(Logging) {
             level = LogLevel.ALL
             logger = JanaHttpLogger
-            sanitizeHeader { header -> header == HttpHeaders.Authorization }
+            // Shown as "Authorization: Bearer <token hidden>" so the log makes clear that a token
+            // WAS sent (the dev-only curl line below it carries the real value).
+            sanitizeHeader("Bearer <token hidden>") { header -> header == HttpHeaders.Authorization }
         }
     }
 
@@ -73,27 +73,9 @@ fun createHttpClient(tokenStore: BearerTokenStore): HttpClient = HttpClient(prov
             }
             refreshTokens {
                 if (AuthEndpoints.isPublicPath(response.request.url.encodedPath)) return@refreshTokens null
-                val refresh = oldTokens?.refreshToken ?: tokenStore.refreshToken() ?: run {
-                    tokenStore.onRefreshFailed()
-                    return@refreshTokens null
-                }
-                try {
-                    val tokens = client.post(AuthEndpoints.REFRESH) {
-                        markAsRefreshTokenRequest()
-                        contentType(ContentType.Application.Json)
-                        setBody(RefreshTokenRequestDto(refresh))
-                    }.body<RefreshTokenResponseDto>()
-                    tokenStore.saveRefreshedTokens(tokens.accessToken, tokens.refreshToken)
-                    BearerTokens(tokens.accessToken, tokens.refreshToken)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: ResponseException) {
-                    tokenStore.onRefreshFailed()
-                    null
-                } catch (e: Exception) {
-                    // Offline or timeout: keep the session; the original call fails with 401.
-                    null
-                }
+                // One shared, locked refresh that always uses the newest stored refresh token
+                // (the backend rotates them). Server errors and offline keep the session.
+                refresher.refreshAfterUnauthorized(staleAccessToken = oldTokens?.accessToken)
             }
         }
     }
@@ -102,8 +84,27 @@ fun createHttpClient(tokenStore: BearerTokenStore): HttpClient = HttpClient(prov
         url(ApiConfig.BASE_URL)
     }
 }.also { client ->
+    refresher.attach(client)
+    // The request/response/curl logs below show the final request, after any token refresh.
     // Full copy-pasteable curl per request (dev backends only).
     if (ApiConfig.isHttpLoggingEnabled) client.installCurlLogging(tokenStore)
+    client.installPreflightRefresh(refresher)
+}
+
+/**
+ * Before every protected call, refresh the access token if it has expired (or is about to), so the
+ * call goes out with a valid token instead of failing with 401 first. The 401 path in the Auth
+ * plugin stays as the safety net (token revoked, clock skew, unreadable token).
+ *
+ * Runs in the `Before` phase of the request pipeline. The Auth plugin attaches the bearer header
+ * later (phase `State`), so it then reads the freshly refreshed token. A check at the send stage
+ * would be too late: the header would already hold the old token.
+ */
+private fun HttpClient.installPreflightRefresh(refresher: TokenRefresher) {
+    requestPipeline.intercept(HttpRequestPipeline.Before) {
+        // The refresh call itself is a public path, so this cannot recurse.
+        if (!AuthEndpoints.isPublicPath(context.url.encodedPath)) refresher.ensureFresh()
+    }
 }
 
 /**

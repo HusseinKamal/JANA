@@ -10,6 +10,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
 
 /** Live-tab endpoints. Throws Ktor exceptions on non-2xx (the client uses expectSuccess = true). */
 class LiveLessonApi(private val httpClient: HttpClient) {
@@ -24,6 +25,11 @@ class LiveLessonApi(private val httpClient: HttpClient) {
             parameter("page", page)
             parameter("size", size)
         }.body()
+
+    /** Cancels a booking. The answer (the updated booking) is not needed: lists are reloaded. */
+    suspend fun cancelBooking(bookingId: String) {
+        httpClient.post(ApiEndpoints.bookingCancel(bookingId))
+    }
 
     suspend fun getLesson(lessonId: String): LessonResponseDto =
         httpClient.get(ApiEndpoints.lesson(lessonId)).body()

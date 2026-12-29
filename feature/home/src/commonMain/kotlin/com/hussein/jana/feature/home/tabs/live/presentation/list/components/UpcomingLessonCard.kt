@@ -1,5 +1,8 @@
 package com.hussein.jana.feature.home.tabs.live.presentation.list.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedButton
+import com.hussein.jana.core.designsystem.live_cancel_lesson
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +52,8 @@ fun UpcomingLessonCard(
     onJoinZoomClick: () -> Unit,
     modifier: Modifier = Modifier,
     isJoining: Boolean = false,
+    /** Shows a "Cancel lesson" button under Join when set. Null hides it. */
+    onCancelClick: (() -> Unit)? = null,
 ) {
     val (statusTextRes, containerColor, textColor) = when (lesson.status) {
         LessonStatus.LIVE_NOW -> Triple(
@@ -136,6 +141,26 @@ fun UpcomingLessonCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (onCancelClick != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onCancelClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.live_cancel_lesson),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
