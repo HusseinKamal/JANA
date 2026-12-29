@@ -1,12 +1,20 @@
 package com.hussein.jana.feature.home.tabs.live.presentation.detail.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +26,7 @@ import com.hussein.jana.core.designsystem.JanaDateTimeLabel
 import com.hussein.jana.core.designsystem.JanaStatusChip
 import com.hussein.jana.core.designsystem.LiveRed
 import com.hussein.jana.core.designsystem.Res
+import com.hussein.jana.core.designsystem.live_cancel_lesson
 import com.hussein.jana.core.designsystem.live_status_ended
 import com.hussein.jana.core.designsystem.live_status_live_now
 import com.hussein.jana.core.designsystem.live_status_upcoming
@@ -29,6 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun LessonInfoHeader(
     lesson: LiveLesson,
+    onCancelClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val (statusTextRes, containerColor, textColor) = when (lesson.status) {
@@ -99,6 +109,29 @@ fun LessonInfoHeader(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        if (onCancelClick != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(
+                onClick = onCancelClick,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.EventBusy,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(Res.string.live_cancel_lesson),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }

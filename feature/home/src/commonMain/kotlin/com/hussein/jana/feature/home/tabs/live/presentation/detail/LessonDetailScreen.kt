@@ -29,23 +29,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.hussein.jana.core.designsystem.JanaConfirmDialog
 import com.hussein.jana.core.designsystem.JanaErrorState
 import com.hussein.jana.core.designsystem.JanaSectionHeader
 import com.hussein.jana.core.designsystem.btn_retry
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.ScholarlyTeal
 import com.hussein.jana.core.designsystem.lesson_detail_title
-import com.hussein.jana.core.designsystem.lesson_exam_coming_soon
 import com.hussein.jana.core.designsystem.lesson_exams_load_failed
 import com.hussein.jana.core.designsystem.lesson_files_load_failed
 import com.hussein.jana.core.designsystem.lesson_exams_title
 import com.hussein.jana.core.designsystem.lesson_files_title
 import com.hussein.jana.core.designsystem.lesson_no_exams
 import com.hussein.jana.core.designsystem.lesson_no_files
+import com.hussein.jana.core.designsystem.live_cancel_confirm_message
+import com.hussein.jana.core.designsystem.live_cancel_confirm_no
+import com.hussein.jana.core.designsystem.live_cancel_confirm_title
+import com.hussein.jana.core.designsystem.live_cancel_confirm_yes
+import com.hussein.jana.core.designsystem.live_cancel_success
 import com.hussein.jana.core.designsystem.openUrl
-import com.hussein.jana.core.designsystem.previewFile
 import com.hussein.jana.core.navigation.AppNavigator
 import com.hussein.jana.core.navigation.HomeRoute
+import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonExamCard
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonFileItem
 import com.hussein.jana.feature.home.tabs.live.presentation.detail.components.LessonInfoHeader
@@ -81,6 +86,13 @@ fun LessonDetailScreen(
                 is LessonDetailEffect.ShowError -> {
                     snackbarHostState.showSnackbar(getString(liveErrorRes(effect.error)))
                 }
+                LessonDetailEffect.LessonCancelled -> {
+                    snackbarHostState.showSnackbar(getString(Res.string.live_cancel_success))
+                    onBack()
+                }
+                is LessonDetailEffect.ShowCancelError -> {
+                    snackbarHostState.showSnackbar(getString(liveErrorRes(effect.error, forCancel = true)))
+                }
             }
         }
     }
@@ -108,7 +120,6 @@ fun LessonDetailContent(
             TopAppBar(
                 title = {
                     Text(
-                        // Lesson name once loaded; generic title only while loading.
                         text = state.lesson?.title ?: stringResource(Res.string.lesson_detail_title),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
@@ -131,6 +142,18 @@ fun LessonDetailContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+        if (state.isCancelTarget && state.lesson != null) {
+            JanaConfirmDialog(
+                title = stringResource(Res.string.live_cancel_confirm_title),
+                message = stringResource(Res.string.live_cancel_confirm_message, state.lesson.title),
+                confirmLabel = stringResource(Res.string.live_cancel_confirm_yes),
+                dismissLabel = stringResource(Res.string.live_cancel_confirm_no),
+                onConfirm = { onIntent(LessonDetailIntent.CancelLessonConfirmed) },
+                onDismiss = { onIntent(LessonDetailIntent.CancelLessonDismissed) },
+                isConfirmLoading = state.isCancelling,
+            )
+        }
+
         if (state.isLoading) {
             Box(
                 modifier = Modifier
@@ -158,7 +181,13 @@ fun LessonDetailContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item {
-                    LessonInfoHeader(lesson = state.lesson)
+                    val canCancel = state.lesson.status == LessonStatus.UPCOMING || state.lesson.bookingId.isNotBlank()
+                    LessonInfoHeader(
+                        lesson = state.lesson,
+                        onCancelClick = if (canCancel) {
+                            { onIntent(LessonDetailIntent.CancelLessonClicked) }
+                        } else null,
+                    )
                 }
 
                 item {

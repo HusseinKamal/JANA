@@ -3,8 +3,8 @@ package com.hussein.jana.feature.home.tabs.live.presentation.detail
 import androidx.lifecycle.viewModelScope
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFile
-import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFileType
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.CancelBookingUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonExamsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonFilesUseCase
@@ -16,6 +16,7 @@ class LessonDetailViewModel(
     private val getLessonDetails: GetLessonDetailsUseCase,
     private val getLessonFiles: GetLessonFilesUseCase,
     private val getLessonExams: GetLessonExamsUseCase,
+    private val cancelBooking: CancelBookingUseCase,
 ) : BaseMviViewModel<LessonDetailUiState, LessonDetailIntent, LessonDetailEffect>(
     LessonDetailUiState()
 ) {
@@ -31,6 +32,9 @@ class LessonDetailViewModel(
         is LessonDetailIntent.StartExamClicked -> sendEffect(
             LessonDetailEffect.NavigateToExam(intent.exam.id)
         )
+        LessonDetailIntent.CancelLessonClicked -> setState { copy(isCancelTarget = true) }
+        LessonDetailIntent.CancelLessonDismissed -> setState { copy(isCancelTarget = false) }
+        LessonDetailIntent.CancelLessonConfirmed -> handleConfirmCancel()
     }
 
     fun loadDetail() {
@@ -60,6 +64,25 @@ class LessonDetailViewModel(
                 val error = detailsResult.exceptionOrNull() as? LiveError ?: LiveError.Unknown
                 setState { copy(isLoading = false, error = error) }
             }
+        }
+    }
+
+    private fun handleConfirmCancel() {
+        val lesson = currentState().lesson ?: return
+        val bookingId = lesson.bookingId.ifBlank { lesson.id }
+        if (currentState().isCancelling) return
+        setState { copy(isCancelling = true) }
+        viewModelScope.launch {
+            cancelBooking(bookingId)
+                .onSuccess {
+                    setState { copy(isCancelTarget = false, isCancelling = false) }
+                    sendEffect(LessonDetailEffect.LessonCancelled)
+                }
+                .onFailure {
+                    val error = it as? LiveError ?: LiveError.Unknown
+                    setState { copy(isCancelTarget = false, isCancelling = false) }
+                    sendEffect(LessonDetailEffect.ShowCancelError(error))
+                }
         }
     }
 

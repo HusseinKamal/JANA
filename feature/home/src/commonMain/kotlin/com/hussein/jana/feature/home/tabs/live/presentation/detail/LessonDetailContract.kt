@@ -13,6 +13,8 @@ data class LessonDetailUiState(
     val lesson: LiveLesson? = null,
     val files: List<LessonFile> = emptyList(),
     val exams: List<LessonExam> = emptyList(),
+    val isCancelTarget: Boolean = false,
+    val isCancelling: Boolean = false,
     /** Set when the lesson itself failed to load; files/exams failures use the flags below. */
     val error: LiveError? = null,
     val filesFailed: Boolean = false,
@@ -24,6 +26,9 @@ sealed interface LessonDetailIntent : MviIntent {
     data class PreviewFileClicked(val file: LessonFile) : LessonDetailIntent
     data class DownloadFileClicked(val file: LessonFile) : LessonDetailIntent
     data class StartExamClicked(val exam: LessonExam) : LessonDetailIntent
+    data object CancelLessonClicked : LessonDetailIntent
+    data object CancelLessonConfirmed : LessonDetailIntent
+    data object CancelLessonDismissed : LessonDetailIntent
 }
 
 sealed interface LessonDetailEffect : MviEffect {
@@ -31,4 +36,6 @@ sealed interface LessonDetailEffect : MviEffect {
     data class DownloadFile(val url: String) : LessonDetailEffect
     data class NavigateToExam(val examId: String) : LessonDetailEffect
     data class ShowError(val error: LiveError) : LessonDetailEffect
+    data object LessonCancelled : LessonDetailEffect
+    data class ShowCancelError(val error: LiveError) : LessonDetailEffect
 }

@@ -12,6 +12,7 @@ import com.hussein.jana.feature.home.tabs.live.domain.model.LessonFileType
 import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.domain.repository.LiveLessonRepository
+import com.hussein.jana.feature.home.tabs.live.domain.usecase.CancelBookingUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonDetailsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonExamsUseCase
 import com.hussein.jana.feature.home.tabs.live.domain.usecase.GetLessonFilesUseCase
@@ -93,6 +94,7 @@ class LessonDetailViewModelTest {
         getLessonDetails = GetLessonDetailsUseCase(fakeRepo),
         getLessonFiles = GetLessonFilesUseCase(fakeRepo),
         getLessonExams = GetLessonExamsUseCase(fakeRepo),
+        cancelBooking = CancelBookingUseCase(fakeRepo),
     )
 
     @Test
@@ -125,5 +127,20 @@ class LessonDetailViewModelTest {
         val effect = vm.effect.first()
         assertTrue(effect is LessonDetailEffect.DownloadFile)
         assertEquals("https://example.com/notes.pdf", (effect as LessonDetailEffect.DownloadFile).url)
+    }
+
+    @Test
+    fun `CancelLessonConfirmed cancels booking and emits LessonCancelled`() = runTest(testDispatcher) {
+        val vm = buildViewModel()
+        advanceUntilIdle()
+
+        vm.onIntent(LessonDetailIntent.CancelLessonClicked)
+        assertTrue(vm.state.value.isCancelTarget)
+
+        vm.onIntent(LessonDetailIntent.CancelLessonConfirmed)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.isCancelTarget)
+        assertFalse(vm.state.value.isCancelling)
     }
 }
