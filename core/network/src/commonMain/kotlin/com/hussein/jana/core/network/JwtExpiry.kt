@@ -8,10 +8,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
 /**
- * Reads the `exp` claim of a JWT access token (no signature check: the server is the authority;
- * this only lets the client refresh before the token dies instead of after a failed call).
+ * Reads claims and expiration of a JWT access token.
  */
-internal object JwtExpiry {
+object JwtExpiry {
 
     /** `exp` in seconds since the epoch, or null when [jwt] is not a readable JWT. */
     @OptIn(ExperimentalEncodingApi::class)
@@ -22,6 +21,16 @@ internal object JwtExpiry {
             .decode(payload)
             .decodeToString()
         Json.parseToJsonElement(json).jsonObject["exp"]?.jsonPrimitive?.longOrNull
+    }.getOrNull()
+
+    @OptIn(ExperimentalEncodingApi::class)
+    fun extractClaim(jwt: String, claimKey: String): String? = runCatching {
+        val payload = jwt.split('.').getOrNull(1) ?: return null
+        val json = Base64.UrlSafe
+            .withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
+            .decode(payload)
+            .decodeToString()
+        Json.parseToJsonElement(json).jsonObject[claimKey]?.jsonPrimitive?.content
     }.getOrNull()
 
     /**
