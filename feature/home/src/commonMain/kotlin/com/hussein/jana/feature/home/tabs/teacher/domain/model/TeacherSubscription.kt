@@ -10,6 +10,8 @@ data class TeacherSubscription(
     val status: SubscriptionStatus,
     val expiresAtMs: Long?,
     val price: Money?,
+    val remainingCredits: Int? = null,
+    val lessonCredits: Int? = null,
 ) {
     /** A missing price is never treated as free: without one the plan cannot be bought. */
     val isPurchasable: Boolean

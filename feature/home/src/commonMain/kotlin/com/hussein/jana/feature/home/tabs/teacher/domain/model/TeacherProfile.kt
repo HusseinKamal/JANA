@@ -10,4 +10,10 @@ data class TeacherProfile(
     val subject: String,
     val bio: String,
     val photoUrl: String?,
+    val qualifications: String? = null,
+    val experienceYears: Int? = null,
+    val averageRating: Double? = null,
+    val reviewCount: Int? = null,
+    val bannerUrl: String? = null,
+    val tagline: String? = null,
 )

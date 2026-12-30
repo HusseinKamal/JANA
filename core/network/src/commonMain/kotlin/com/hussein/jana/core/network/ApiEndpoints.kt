@@ -39,4 +39,12 @@ object ApiEndpoints {
     fun lessonMaterials(id: String) = "$API/lessons/$id/materials"
     fun teacher(teacherProfileId: String) = "$API/teachers/$teacherProfileId"
     fun teacherExams(teacherProfileId: String) = "$API/teachers/$teacherProfileId/exams"
+    fun teacherCourses(teacherId: String) = "$API/teachers/$teacherId/courses"
+
+    const val SUBSCRIPTION_PLANS = "$API/subscription-plans"
+    const val SUBSCRIPTIONS = "$API/subscriptions"
+
+    const val CONVERSATIONS = "$API/conversations"
+    fun conversationMessages(conversationId: String) = "$API/conversations/$conversationId/messages"
+    fun conversationRead(conversationId: String) = "$API/conversations/$conversationId/read"
 }

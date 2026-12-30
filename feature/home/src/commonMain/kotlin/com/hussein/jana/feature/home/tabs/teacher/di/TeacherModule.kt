@@ -1,5 +1,6 @@
 package com.hussein.jana.feature.home.tabs.teacher.di
 
+import com.hussein.jana.feature.home.tabs.teacher.data.remote.TeacherTabApi
 import com.hussein.jana.feature.home.tabs.teacher.data.repository.TeacherChatRepositoryImpl
 import com.hussein.jana.feature.home.tabs.teacher.data.repository.TeacherProfileRepositoryImpl
 import com.hussein.jana.feature.home.tabs.teacher.data.repository.TeacherSubscriptionRepositoryImpl
@@ -22,6 +23,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val teacherModule = module {
+    singleOf(::TeacherTabApi)
     singleOf(::TeacherProfileRepositoryImpl) bind TeacherProfileRepository::class
     singleOf(::TeacherSubscriptionRepositoryImpl) bind TeacherSubscriptionRepository::class
     singleOf(::TeacherChatRepositoryImpl) bind TeacherChatRepository::class
