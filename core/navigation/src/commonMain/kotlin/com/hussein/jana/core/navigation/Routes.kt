@@ -26,7 +26,12 @@ data class ResetPasswordRoute(val contact: String) : NavKey
 
 sealed interface HomeRoute : NavKey {
     @Serializable data class Root(val initialTab: String = "HOME") : HomeRoute
-    @Serializable data class LessonDetail(val lessonId: String) : HomeRoute
+    /** [bookingId] enables Cancel (blank when unknown); [isCancelled] marks an already cancelled booking. */
+    @Serializable data class LessonDetail(
+        val lessonId: String,
+        val bookingId: String = "",
+        val isCancelled: Boolean = false,
+    ) : HomeRoute
     /** [openCheckout] opens the subscribe & pay sheet once the course loads (if still locked). */
     @Serializable data class CourseDetail(val courseId: String, val openCheckout: Boolean = false) : HomeRoute
     /** Chat with the active teacher. The teacher comes from the session, so the route carries no id. */

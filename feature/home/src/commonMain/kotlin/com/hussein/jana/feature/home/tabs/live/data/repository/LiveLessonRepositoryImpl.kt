@@ -6,8 +6,6 @@ import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import com.hussein.jana.core.designsystem.syncCalendarEvents
 import com.hussein.jana.feature.home.activeteacher.domain.repository.ActiveTeacherRepository
-import com.hussein.jana.feature.home.tabs.live.data.mapper.BOOKING_ATTENDED
-import com.hussein.jana.feature.home.tabs.live.data.mapper.BOOKING_CANCELLED
 import com.hussein.jana.feature.home.tabs.live.data.mapper.liveCatching
 import com.hussein.jana.feature.home.tabs.live.data.mapper.nowEpochMs
 import com.hussein.jana.feature.home.tabs.live.data.mapper.toCalendarEvent
@@ -48,7 +46,7 @@ class LiveLessonRepositoryImpl(
 
     /**
      * `GET /students/me/bookings`. Previous = ATTENDED, or the lesson end is in the past,
-     * newest first. CANCELLED bookings are excluded: the list has no "cancelled" chip.
+     * newest first. CANCELLED bookings are kept and shown with a "Cancelled" chip.
      */
     override fun previousLessons(): Flow<PagingData<LiveLesson>> =
         Pager(config) { previousSource() }.flow
@@ -66,7 +64,7 @@ class LiveLessonRepositoryImpl(
     private fun upcomingSource() = BookingPagingSource(
         fetch = api::getMyLessons,
         keep = { booking, now ->
-            booking.status != BOOKING_CANCELLED && booking.toDomain(now).status != LessonStatus.ENDED
+            booking.toDomain(now).status.let { it == LessonStatus.UPCOMING || it == LessonStatus.LIVE_NOW }
         },
         toLesson = { it.toDomain() },
         order = compareBy { it.startEpochMs },
@@ -75,12 +73,12 @@ class LiveLessonRepositoryImpl(
 
     /**
      * `GET /students/me/bookings`. Previous = ATTENDED, or the lesson end is in the past,
-     * newest first. CANCELLED bookings are excluded: the list has no "cancelled" chip.
+     * newest first. CANCELLED bookings are kept and shown with a "Cancelled" chip.
      */
     private fun previousSource() = BookingPagingSource(
         fetch = api::getMyBookings,
         keep = { booking, now ->
-            booking.status != BOOKING_CANCELLED && booking.toDomain(now).status == LessonStatus.ENDED
+            booking.toDomain(now).status.let { it == LessonStatus.ENDED || it == LessonStatus.CANCELLED }
         },
         toLesson = { it.toDomain() },
         order = compareByDescending { it.startEpochMs },

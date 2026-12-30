@@ -37,7 +37,7 @@ sealed interface TeacherProfileIntent : MviIntent {
     data object OpenChat : TeacherProfileIntent
     data class OpenCourse(val courseId: String) : TeacherProfileIntent
     data class SubscribeCourse(val courseId: String) : TeacherProfileIntent
-    data class OpenLesson(val lessonId: String) : TeacherProfileIntent
+    data class OpenLesson(val lessonId: String, val bookingId: String = "") : TeacherProfileIntent
     data class JoinZoom(val lessonId: String) : TeacherProfileIntent
     data object SubscribeLiveLessons : TeacherProfileIntent
     data class PaymentMethodSelected(val method: PaymentMethod) : TeacherProfileIntent
@@ -52,7 +52,7 @@ sealed interface TeacherProfileEffect : MviEffect {
         val courseId: String,
         val openCheckout: Boolean = false,
     ) : TeacherProfileEffect
-    data class NavigateToLessonDetail(val lessonId: String) : TeacherProfileEffect
+    data class NavigateToLessonDetail(val lessonId: String, val bookingId: String = "") : TeacherProfileEffect
     data class OpenZoomMeeting(val meetingNumber: Long, val joinUrl: String) : TeacherProfileEffect
     data class ShowZoomError(val error: LiveError) : TeacherProfileEffect
     data object LiveSubscriptionActivated : TeacherProfileEffect

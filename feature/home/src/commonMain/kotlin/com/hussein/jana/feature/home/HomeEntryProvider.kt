@@ -28,6 +28,8 @@ class HomeEntryProvider : FeatureEntryProvider {
             val navigator: AppNavigator = koinInject()
             LessonDetailScreen(
                 lessonId = key.lessonId,
+                bookingId = key.bookingId,
+                isCancelled = key.isCancelled,
                 onBack = { navigator.back() },
             )
         }

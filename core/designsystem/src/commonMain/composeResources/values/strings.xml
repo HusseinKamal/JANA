@@ -318,6 +318,7 @@
     <string name="live_status_upcoming">Upcoming</string>
     <string name="live_status_live_now">Live Now</string>
     <string name="live_status_ended">Ended</string>
+    <string name="live_status_cancelled">Cancelled</string>
     <string name="live_calendar_sync_title">Calendar Sync</string>
     <string name="live_calendar_sync_desc">Automatically add your lessons to your device calendar</string>
     <string name="live_calendar_sync_btn">Sync</string>

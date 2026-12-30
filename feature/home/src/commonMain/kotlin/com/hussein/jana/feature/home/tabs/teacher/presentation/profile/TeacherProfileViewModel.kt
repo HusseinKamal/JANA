@@ -81,7 +81,7 @@ class TeacherProfileViewModel(
         is TeacherProfileIntent.SubscribeCourse ->
             sendEffect(TeacherProfileEffect.NavigateToCourseDetail(intent.courseId, openCheckout = true))
         is TeacherProfileIntent.OpenLesson ->
-            sendEffect(TeacherProfileEffect.NavigateToLessonDetail(intent.lessonId))
+            sendEffect(TeacherProfileEffect.NavigateToLessonDetail(intent.lessonId, intent.bookingId))
         is TeacherProfileIntent.JoinZoom -> joinZoom(intent.lessonId)
         TeacherProfileIntent.SubscribeLiveLessons -> openCheckout()
         is TeacherProfileIntent.PaymentMethodSelected -> selectMethod(intent)

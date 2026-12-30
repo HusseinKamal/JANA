@@ -1,7 +1,7 @@
 package com.hussein.jana.feature.home.tabs.live.domain.model
 
 enum class LessonStatus {
-    UPCOMING, LIVE_NOW, ENDED
+    UPCOMING, LIVE_NOW, ENDED, CANCELLED
 }
 
 data class LiveLesson(

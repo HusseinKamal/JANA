@@ -27,6 +27,7 @@ import com.hussein.jana.core.designsystem.JanaStatusChip
 import com.hussein.jana.core.designsystem.LiveRed
 import com.hussein.jana.core.designsystem.Res
 import com.hussein.jana.core.designsystem.live_cancel_lesson
+import com.hussein.jana.core.designsystem.live_status_cancelled
 import com.hussein.jana.core.designsystem.live_status_ended
 import com.hussein.jana.core.designsystem.live_status_live_now
 import com.hussein.jana.core.designsystem.live_status_upcoming
@@ -51,6 +52,11 @@ fun LessonInfoHeader(
             Res.string.live_status_ended,
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LessonStatus.CANCELLED -> Triple(
+            Res.string.live_status_cancelled,
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer,
         )
         LessonStatus.UPCOMING -> Triple(
             Res.string.live_status_upcoming,

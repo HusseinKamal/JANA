@@ -34,7 +34,12 @@ data class LiveLessonsUiState(
 sealed interface LiveLessonsIntent : MviIntent {
     data class TabSelected(val tab: LiveTab) : LiveLessonsIntent
     data class JoinZoom(val lessonId: String) : LiveLessonsIntent
-    data class OpenLessonDetail(val lessonId: String) : LiveLessonsIntent
+    /** [bookingId] and [isCancelled] let the detail screen offer or hide Cancel without another call. */
+    data class OpenLessonDetail(
+        val lessonId: String,
+        val bookingId: String = "",
+        val isCancelled: Boolean = false,
+    ) : LiveLessonsIntent
     data class CalendarLessonsLoaded(val lessons: List<LiveLesson>) : LiveLessonsIntent
     /** The Screen reports the hero lesson so its backend status can be fetched once. */
     data class HeroShown(val lessonId: String) : LiveLessonsIntent
@@ -47,7 +52,11 @@ sealed interface LiveLessonsIntent : MviIntent {
 
 sealed interface LiveLessonsEffect : MviEffect {
     data class OpenZoomMeeting(val meetingNumber: Long, val joinUrl: String) : LiveLessonsEffect
-    data class NavigateToDetail(val lessonId: String) : LiveLessonsEffect
+    data class NavigateToDetail(
+        val lessonId: String,
+        val bookingId: String = "",
+        val isCancelled: Boolean = false,
+    ) : LiveLessonsEffect
     data class CalendarSynced(
         val added: Int,
         val skipped: Int,
@@ -58,8 +67,11 @@ sealed interface LiveLessonsEffect : MviEffect {
     data object ShowCalendarUnavailable : LiveLessonsEffect
     /** The Screen maps the typed error to a string resource. */
     data class ShowZoomError(val error: LiveError) : LiveLessonsEffect
-    /** The booking was cancelled; the Screen reloads the lists and shows a message. */
+    /** The booking was cancelled; the Screen shows a message. */
     data object LessonCancelled : LiveLessonsEffect
+
+    /** A booking changed (here or on another screen); the Screen reloads both lists. */
+    data object ReloadLists : LiveLessonsEffect
 
     /** Cancelling failed; the Screen maps the typed error to a string resource. */
     data class ShowCancelError(val error: LiveError) : LiveLessonsEffect

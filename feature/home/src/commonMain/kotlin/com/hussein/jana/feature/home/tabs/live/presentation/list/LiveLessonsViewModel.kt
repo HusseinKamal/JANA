@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.hussein.jana.core.common.mvi.BaseMviViewModel
+import com.hussein.jana.feature.home.tabs.live.domain.LessonChanges
 import com.hussein.jana.feature.home.tabs.live.domain.model.CalendarSyncOutcome
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveError
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
@@ -40,6 +41,10 @@ class LiveLessonsViewModel(
     val previousPaging: Flow<PagingData<LiveLesson>> =
         getPreviousLiveLessons().cachedIn(viewModelScope)
 
+    init {
+        viewModelScope.launch { LessonChanges.changed.collect { sendEffect(LiveLessonsEffect.ReloadLists) } }
+    }
+
     /** Ignores taps on Sync while a sync (including a permission prompt) is running. */
     private var syncing = false
 
@@ -47,7 +52,7 @@ class LiveLessonsViewModel(
         is LiveLessonsIntent.TabSelected -> setState { copy(selectedTab = intent.tab) }
         is LiveLessonsIntent.JoinZoom -> joinZoom(intent.lessonId)
         is LiveLessonsIntent.OpenLessonDetail ->
-            sendEffect(LiveLessonsEffect.NavigateToDetail(intent.lessonId))
+            sendEffect(LiveLessonsEffect.NavigateToDetail(intent.lessonId, intent.bookingId, intent.isCancelled))
         is LiveLessonsIntent.CalendarLessonsLoaded ->
             setState { copy(calendarLessons = intent.lessons) }
         is LiveLessonsIntent.HeroShown -> loadHeroStatus(intent.lessonId)

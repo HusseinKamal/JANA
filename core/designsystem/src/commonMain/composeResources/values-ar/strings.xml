@@ -318,6 +318,7 @@
     <string name="live_status_upcoming">قادمة</string>
     <string name="live_status_live_now">مباشر الآن</string>
     <string name="live_status_ended">انتهت</string>
+    <string name="live_status_cancelled">ملغاة</string>
     <string name="live_calendar_sync_title">مزامنة التقويم</string>
     <string name="live_calendar_sync_desc">أضف حصصك إلى تقويم جهازك تلقائياً</string>
     <string name="live_calendar_sync_btn">مزامنة</string>

@@ -88,7 +88,7 @@ fun TeacherProfileScreen(
                 is TeacherProfileEffect.NavigateToCourseDetail ->
                     navigator.navigate(HomeRoute.CourseDetail(effect.courseId, effect.openCheckout))
                 is TeacherProfileEffect.NavigateToLessonDetail ->
-                    navigator.navigate(HomeRoute.LessonDetail(effect.lessonId))
+                    navigator.navigate(HomeRoute.LessonDetail(effect.lessonId, effect.bookingId))
                 is TeacherProfileEffect.OpenZoomMeeting ->
                     if (!openZoomMeeting(effect.meetingNumber, effect.joinUrl)) {
                         snackbarHostState.showSnackbar(
@@ -226,13 +226,13 @@ fun TeacherProfileContent(
                     if (lesson.status == LessonStatus.LIVE_NOW) {
                         UpcomingLessonCard(
                             lesson = lesson,
-                            onLessonClick = { onIntent(TeacherProfileIntent.OpenLesson(lesson.id)) },
+                            onLessonClick = { onIntent(TeacherProfileIntent.OpenLesson(lesson.id, lesson.bookingId)) },
                             onJoinZoomClick = { onIntent(TeacherProfileIntent.JoinZoom(lesson.id)) },
                         )
                     } else {
                         NextLessonItem(
                             lesson = lesson,
-                            onClick = { onIntent(TeacherProfileIntent.OpenLesson(lesson.id)) },
+                            onClick = { onIntent(TeacherProfileIntent.OpenLesson(lesson.id, lesson.bookingId)) },
                         )
                     }
                 }

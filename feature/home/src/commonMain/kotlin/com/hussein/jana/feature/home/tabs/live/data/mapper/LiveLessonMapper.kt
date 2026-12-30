@@ -42,6 +42,7 @@ internal fun BookingDto.toDomain(nowMs: Long = nowEpochMs()): LiveLesson {
     val start = parseEpochMs(lessonStartAt)
     val end = parseEpochMs(lessonEndAt)
     val status = when {
+        this.status == BOOKING_CANCELLED -> LessonStatus.CANCELLED
         this.status == BOOKING_ATTENDED -> LessonStatus.ENDED
         end in 1 until nowMs -> LessonStatus.ENDED
         start in 1..nowMs -> LessonStatus.LIVE_NOW
@@ -77,7 +78,8 @@ internal fun LessonResponseDto.toDomain(): LiveLesson {
         durationMinutes = durationMinutesOf(start, end),
         status = when (status) {
             "LIVE" -> LessonStatus.LIVE_NOW
-            "COMPLETED", "CANCELLED" -> LessonStatus.ENDED
+            "COMPLETED" -> LessonStatus.ENDED
+            "CANCELLED" -> LessonStatus.CANCELLED
             else -> LessonStatus.UPCOMING // SCHEDULED, DRAFT, unknown
         },
         zoomUrl = zoomInfo?.joinUrl.orEmpty(),

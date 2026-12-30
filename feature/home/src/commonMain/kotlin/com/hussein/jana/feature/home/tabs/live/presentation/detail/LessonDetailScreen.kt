@@ -65,7 +65,9 @@ import org.koin.core.parameter.parametersOf
 fun LessonDetailScreen(
     lessonId: String,
     onBack: () -> Unit,
-    viewModel: LessonDetailViewModel = koinViewModel { parametersOf(lessonId) },
+    bookingId: String = "",
+    isCancelled: Boolean = false,
+    viewModel: LessonDetailViewModel = koinViewModel { parametersOf(lessonId, bookingId, isCancelled) },
     navigator: AppNavigator = koinInject(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -88,7 +90,6 @@ fun LessonDetailScreen(
                 }
                 LessonDetailEffect.LessonCancelled -> {
                     snackbarHostState.showSnackbar(getString(Res.string.live_cancel_success))
-                    onBack()
                 }
                 is LessonDetailEffect.ShowCancelError -> {
                     snackbarHostState.showSnackbar(getString(liveErrorRes(effect.error, forCancel = true)))
@@ -181,7 +182,8 @@ fun LessonDetailContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item {
-                    val canCancel = state.lesson.status == LessonStatus.UPCOMING || state.lesson.bookingId.isNotBlank()
+                    // Only a lesson that has not started yet (current/next), never a previous or cancelled one.
+                    val canCancel = state.lesson.status == LessonStatus.UPCOMING && state.lesson.bookingId.isNotBlank()
                     LessonInfoHeader(
                         lesson = state.lesson,
                         onCancelClick = if (canCancel) {

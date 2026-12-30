@@ -91,6 +91,8 @@ class LessonDetailViewModelTest {
 
     private fun buildViewModel() = LessonDetailViewModel(
         lessonId = "l1",
+        bookingId = "b1",
+        isCancelled = false,
         getLessonDetails = GetLessonDetailsUseCase(fakeRepo),
         getLessonFiles = GetLessonFilesUseCase(fakeRepo),
         getLessonExams = GetLessonExamsUseCase(fakeRepo),

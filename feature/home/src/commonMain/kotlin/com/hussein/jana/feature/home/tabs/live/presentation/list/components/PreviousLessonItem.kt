@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.hussein.jana.core.designsystem.JanaDateTimeLabel
 import com.hussein.jana.core.designsystem.JanaStatusChip
 import com.hussein.jana.core.designsystem.Res
+import com.hussein.jana.core.designsystem.live_status_cancelled
 import com.hussein.jana.core.designsystem.live_status_ended
+import com.hussein.jana.feature.home.tabs.live.domain.model.LessonStatus
 import com.hussein.jana.feature.home.tabs.live.domain.model.LiveLesson
 import com.hussein.jana.feature.home.tabs.live.presentation.lessonScheduleText
 import org.jetbrains.compose.resources.stringResource
@@ -67,10 +69,19 @@ fun PreviousLessonItem(
                     formattedDateTime = lessonScheduleText(lesson),
                 )
                 Spacer(modifier = Modifier.height(6.dp))
+                val cancelled = lesson.status == LessonStatus.CANCELLED
                 JanaStatusChip(
-                    status = stringResource(Res.string.live_status_ended),
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    status = stringResource(if (cancelled) Res.string.live_status_cancelled else Res.string.live_status_ended),
+                    containerColor = if (cancelled) {
+                        MaterialTheme.colorScheme.errorContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    textColor = if (cancelled) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
 

@@ -34,7 +34,9 @@ val liveLessonsModule = module {
     factoryOf(::SyncCalendarUseCase)
     factoryOf(::CancelBookingUseCase)
     viewModel { LiveLessonsViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { (lessonId: String) -> LessonDetailViewModel(lessonId, get(), get(), get(), get()) }
+    viewModel { (lessonId: String, bookingId: String, isCancelled: Boolean) ->
+        LessonDetailViewModel(lessonId, bookingId, isCancelled, get(), get(), get(), get())
+    }
     viewModel { (title: String, url: String, fileType: String) ->
         FilePreviewViewModel(initialTitle = title, initialUrl = url, initialFileType = fileType)
     }

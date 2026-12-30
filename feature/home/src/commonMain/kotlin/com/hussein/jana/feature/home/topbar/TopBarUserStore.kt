@@ -5,6 +5,7 @@ import com.hussein.jana.core.session.SessionManager
 import com.hussein.jana.core.session.model.SessionAccount
 import com.hussein.jana.feature.home.credits.domain.usecase.GetStudentCreditsUseCase
 import com.hussein.jana.feature.home.tabs.live.data.mapper.resolveUrl
+import com.hussein.jana.feature.home.tabs.live.domain.LessonChanges
 import com.hussein.jana.feature.home.topbar.domain.usecase.GetStudentIdentityUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,12 @@ class TopBarUserStore(
     }.stateIn(scope, SharingStarted.Eagerly, TopBarUser())
 
     init {
+        // A cancelled booking refunds one credit on the backend: reload the credits badge.
+        scope.launch {
+            LessonChanges.changed.collect {
+                sessionManager.activeSession.value?.accountId?.let { loadCredits(it) }
+            }
+        }
         scope.launch {
             sessionManager.activeSession
                 .map { it?.accountId }

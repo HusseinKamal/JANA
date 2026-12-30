@@ -99,7 +99,9 @@ fun LiveLessonsScreen(
                         )
                     }
                 is LiveLessonsEffect.NavigateToDetail ->
-                    navigator.navigate(HomeRoute.LessonDetail(effect.lessonId))
+                    navigator.navigate(
+                        HomeRoute.LessonDetail(effect.lessonId, effect.bookingId, effect.isCancelled),
+                    )
                 is LiveLessonsEffect.CalendarSynced -> snackbarHostState.showSnackbar(
                     when {
                         effect.savedPath != null ->
@@ -125,9 +127,12 @@ fun LiveLessonsScreen(
                 LiveLessonsEffect.ShowCalendarSyncFailed ->
                     snackbarHostState.showSnackbar(getString(Res.string.live_calendar_sync_failed))
                 LiveLessonsEffect.LessonCancelled -> {
-                    // The cancelled booking leaves the upcoming list; reload it from page 0.
-                    upcoming.refresh()
                     snackbarHostState.showSnackbar(getString(Res.string.live_cancel_success))
+                }
+                LiveLessonsEffect.ReloadLists -> {
+                    // A cancelled booking leaves Upcoming/Next and appears in Previous as Cancelled.
+                    upcoming.refresh()
+                    previous.refresh()
                 }
                 is LiveLessonsEffect.ShowCancelError ->
                     snackbarHostState.showSnackbar(
@@ -305,7 +310,7 @@ private fun UpcomingTab(
                 UpcomingLessonCard(
                     lesson = hero,
                     isJoining = isJoining,
-                    onLessonClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(hero.id)) },
+                    onLessonClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(hero.id, hero.bookingId, hero.status == LessonStatus.CANCELLED)) },
                     onJoinZoomClick = { onIntent(LiveLessonsIntent.JoinZoom(hero.id)) },
                     // Only a lesson that has not started can be cancelled.
                     onCancelClick = hero.cancelAction(onIntent),
@@ -348,7 +353,7 @@ private fun NextTab(
             items[index + 1]?.let { lesson ->
                 NextLessonItem(
                     lesson = lesson,
-                    onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id)) },
+                    onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id, lesson.bookingId, lesson.status == LessonStatus.CANCELLED)) },
                     onCancelClick = lesson.cancelAction(onIntent),
                 )
             }
@@ -382,7 +387,7 @@ private fun PreviousTab(
             items[index]?.let { lesson ->
                 PreviousLessonItem(
                     lesson = lesson,
-                    onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id)) },
+                    onClick = { onIntent(LiveLessonsIntent.OpenLessonDetail(lesson.id, lesson.bookingId, lesson.status == LessonStatus.CANCELLED)) },
                 )
             }
         }
