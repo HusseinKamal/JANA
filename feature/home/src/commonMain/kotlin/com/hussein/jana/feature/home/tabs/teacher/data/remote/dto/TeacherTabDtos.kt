@@ -104,15 +104,25 @@ data class CreateConversationRequest(
 @Serializable
 data class MessageDto(
     val id: String,
-    val text: String,
+    val content: String? = null,
+    val text: String? = null,
     val sentAt: String? = null,
+    val createdAt: String? = null,
     val sentAtMs: Long? = null,
     val isFromStudent: Boolean? = null,
     val senderRole: String? = null,
     val isRead: Boolean = false,
+) {
+    val effectiveText: String get() = content ?: text ?: ""
+}
+
+@Serializable
+data class MessagePageDto(
+    val content: List<MessageDto> = emptyList(),
+    val messages: List<MessageDto> = emptyList(),
 )
 
 @Serializable
 data class SendMessageRequest(
-    val text: String,
+    val content: String,
 )

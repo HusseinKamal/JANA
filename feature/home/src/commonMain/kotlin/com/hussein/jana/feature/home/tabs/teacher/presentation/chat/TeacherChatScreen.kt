@@ -169,6 +169,7 @@ fun TeacherChatContent(
                 items(state.messages.asReversed(), key = { it.id }) { message ->
                     JanaChatBubble(
                         text = message.text,
+                        largeBoldText = true,
                         metaText = formatTimeOfDay(message.sentAtMs),
                         isOutgoing = message.isFromStudent,
                     )

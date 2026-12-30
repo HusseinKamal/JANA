@@ -16,8 +16,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.sp
  * Long-press copies [text] to the clipboard.
  *
  * @param metaText Secondary line under the message, e.g. time and sender.
+ * @param largeBoldText Larger, bold message text (used by the student-teacher chat).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -34,6 +37,7 @@ fun JanaChatBubble(
     metaText: String,
     isOutgoing: Boolean,
     modifier: Modifier = Modifier,
+    largeBoldText: Boolean = false,
 ) {
     val clipboard = LocalClipboardManager.current
     val shape = if (isOutgoing) {
@@ -42,7 +46,11 @@ fun JanaChatBubble(
         RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
     }
     val containerColor = if (isOutgoing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    val textColor = if (isOutgoing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val textColor = when {
+        isOutgoing && largeBoldText -> Color.White
+        isOutgoing -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurface
+    }
 
     Row(
         modifier = modifier
@@ -64,9 +72,13 @@ fun JanaChatBubble(
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = if (largeBoldText) {
+                        MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                    } else {
+                        MaterialTheme.typography.bodySmall
+                    },
                     color = textColor,
-                    lineHeight = 20.sp,
+                    lineHeight = if (largeBoldText) 24.sp else 20.sp,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(

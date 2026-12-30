@@ -15,20 +15,15 @@ class TeacherChatRepositoryImpl(
     private val activeTeacherRepository: ActiveTeacherRepository,
 ) : TeacherChatRepository {
 
-    private suspend fun getOrCreateConversationId(): String {
-        val teacherId = activeTeacherRepository.getActiveTeacherProfileId().getOrThrow()
-        val conversations = api.getConversations()
-        val existing = conversations.firstOrNull { it.teacherId == teacherId }
-        if (existing != null) return existing.id
-        val created = api.createConversation(teacherId)
-        return created.id
-    }
-
     override suspend fun getMessages(): Result<List<ChatMessage>> = runCatching {
-        val conversationId = getOrCreateConversationId()
-        val dtos = api.getMessages(conversationId)
+        val teacherId = activeTeacherRepository.getActiveTeacherProfileId().getOrThrow()
+        val conversations = runCatching { api.getConversations() }.getOrDefault(emptyList())
+        val conversationId = conversations.firstOrNull { it.teacherId == teacherId }?.id
+
+        val dtos = api.getMessages(teacherId, conversationId)
         dtos.map { dto ->
-            val sentAtMs = dto.sentAtMs ?: dto.sentAt?.let {
+            val timestampStr = dto.createdAt ?: dto.sentAt
+            val sentAtMs = dto.sentAtMs ?: timestampStr?.let {
                 runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull()
             } ?: nowMs()
 
@@ -36,7 +31,7 @@ class TeacherChatRepositoryImpl(
 
             ChatMessage(
                 id = dto.id,
-                text = dto.text,
+                text = dto.effectiveText,
                 sentAtMs = sentAtMs,
                 isFromStudent = isFromStudent,
                 isRead = dto.isRead,
@@ -45,9 +40,13 @@ class TeacherChatRepositoryImpl(
     }
 
     override suspend fun sendMessage(text: String): Result<ChatMessage> = runCatching {
-        val conversationId = getOrCreateConversationId()
-        val dto = api.sendMessage(conversationId, text)
-        val sentAtMs = dto.sentAtMs ?: dto.sentAt?.let {
+        val teacherId = activeTeacherRepository.getActiveTeacherProfileId().getOrThrow()
+        val conversations = runCatching { api.getConversations() }.getOrDefault(emptyList())
+        val conversationId = conversations.firstOrNull { it.teacherId == teacherId }?.id
+
+        val dto = api.sendMessage(teacherId, conversationId, text)
+        val timestampStr = dto.createdAt ?: dto.sentAt
+        val sentAtMs = dto.sentAtMs ?: timestampStr?.let {
             runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull()
         } ?: nowMs()
 
@@ -55,7 +54,7 @@ class TeacherChatRepositoryImpl(
 
         ChatMessage(
             id = dto.id,
-            text = dto.text,
+            text = dto.effectiveText,
             sentAtMs = sentAtMs,
             isFromStudent = isFromStudent,
             isRead = dto.isRead,
